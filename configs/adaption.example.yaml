@@ -1,0 +1,26 @@
+# Non-secret proposed Adaption workflow configuration.
+# Authentication is read only from ADAPTION_API_KEY or the official MCP login.
+status: blocked_pending_owner_authentication
+enabled: false
+
+workflow:
+  purpose: synthetic_blackout_and_wind_shift_evaluation_data
+  official_scenarios_allowed:
+    - CAL01
+  blind_outcomes_allowed: false
+  enforce_available_step: true
+  estimate_credits_before_run: true
+  synthetic_output_root: datasets/synthetic/adaption
+  evidence_root: experiments/adaption
+
+validation:
+  require_provenance: true
+  require_sha256: true
+  reject_duplicates: true
+  reject_future_packets: true
+  require_probability_calibration_comparison: true
+  random_seed: 2026
+
+credentials:
+  api_key_environment_variable: ADAPTION_API_KEY
+  persist_key: false
