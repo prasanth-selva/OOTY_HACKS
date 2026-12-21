@@ -1,0 +1,400 @@
+{
+  "by_strategy": {
+    "conventional": {
+      "metrics": {
+        "constraint_violations": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "n": 5,
+          "std": 0.0
+        },
+        "containment_step": {
+          "max": null,
+          "mean": null,
+          "min": null,
+          "std": null
+        },
+        "coordination_efficiency": {
+          "max": 0.0074,
+          "mean": 0.00148,
+          "min": 0.0,
+          "n": 5,
+          "std": 0.0029599999999999995
+        },
+        "final_active": {
+          "max": 440.0,
+          "mean": 397.0,
+          "min": 350.0,
+          "n": 5,
+          "std": 32.69862382425291
+        },
+        "final_affected": {
+          "max": 3443.0,
+          "mean": 3377.2,
+          "min": 3322.0,
+          "n": 5,
+          "std": 41.49409596557081
+        },
+        "newly_affected": {
+          "max": 2232.0,
+          "mean": 2166.2,
+          "min": 2111.0,
+          "n": 5,
+          "std": 41.49409596557081
+        },
+        "peak_active": {
+          "max": 655.0,
+          "mean": 643.8,
+          "min": 625.0,
+          "n": 5,
+          "std": 11.08873302050329
+        },
+        "protected_burnable_cells": {
+          "max": 568.0,
+          "mean": 512.8,
+          "min": 447.0,
+          "n": 5,
+          "std": 41.49409596557081
+        },
+        "resource_consumption_cells": {
+          "max": 145.0,
+          "mean": 138.4,
+          "min": 130.0,
+          "n": 5,
+          "std": 5.1613951602255765
+        },
+        "travel_distance_m": {
+          "max": 56483.1,
+          "mean": 54394.42,
+          "min": 52041.6,
+          "n": 5,
+          "std": 1572.4173204337328
+        },
+        "utilization_fraction": {
+          "max": 1.0,
+          "mean": 0.99444,
+          "min": 0.9889,
+          "n": 5,
+          "std": 0.004964111199399143
+        }
+      },
+      "runs": 5
+    },
+    "none": {
+      "metrics": {
+        "constraint_violations": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "n": 5,
+          "std": 0.0
+        },
+        "containment_step": {
+          "max": null,
+          "mean": null,
+          "min": null,
+          "std": null
+        },
+        "coordination_efficiency": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "n": 5,
+          "std": 0.0
+        },
+        "final_active": {
+          "max": 444.0,
+          "mean": 400.6,
+          "min": 357.0,
+          "n": 5,
+          "std": 32.512151574449824
+        },
+        "final_affected": {
+          "max": 3443.0,
+          "mean": 3377.8,
+          "min": 3323.0,
+          "n": 5,
+          "std": 40.94093306215675
+        },
+        "newly_affected": {
+          "max": 2232.0,
+          "mean": 2166.8,
+          "min": 2112.0,
+          "n": 5,
+          "std": 40.94093306215675
+        },
+        "peak_active": {
+          "max": 667.0,
+          "mean": 656.2,
+          "min": 639.0,
+          "n": 5,
+          "std": 10.419213022104884
+        },
+        "protected_burnable_cells": {
+          "max": 567.0,
+          "mean": 512.2,
+          "min": 447.0,
+          "n": 5,
+          "std": 40.94093306215675
+        },
+        "resource_consumption_cells": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "n": 5,
+          "std": 0.0
+        },
+        "travel_distance_m": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "n": 5,
+          "std": 0.0
+        },
+        "utilization_fraction": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "n": 5,
+          "std": 0.0
+        }
+      },
+      "runs": 5
+    },
+    "optimized": {
+      "metrics": {
+        "constraint_violations": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "n": 5,
+          "std": 0.0
+        },
+        "containment_step": {
+          "max": null,
+          "mean": null,
+          "min": null,
+          "std": null
+        },
+        "coordination_efficiency": {
+          "max": 0.1751,
+          "mean": 0.15544,
+          "min": 0.1392,
+          "n": 5,
+          "std": 0.013452821265444663
+        },
+        "final_active": {
+          "max": 430.0,
+          "mean": 378.6,
+          "min": 303.0,
+          "n": 5,
+          "std": 45.94170218875222
+        },
+        "final_affected": {
+          "max": 3355.0,
+          "mean": 3268.4,
+          "min": 3200.0,
+          "n": 5,
+          "std": 55.85194714600378
+        },
+        "newly_affected": {
+          "max": 2144.0,
+          "mean": 2057.4,
+          "min": 1989.0,
+          "n": 5,
+          "std": 55.85194714600378
+        },
+        "peak_active": {
+          "max": 634.0,
+          "mean": 618.2,
+          "min": 598.0,
+          "n": 5,
+          "std": 12.718490476467716
+        },
+        "protected_burnable_cells": {
+          "max": 690.0,
+          "mean": 621.6,
+          "min": 535.0,
+          "n": 5,
+          "std": 55.85194714600378
+        },
+        "resource_consumption_cells": {
+          "max": 200.0,
+          "mean": 192.2,
+          "min": 177.0,
+          "n": 5,
+          "std": 8.109253973085316
+        },
+        "travel_distance_m": {
+          "max": 34112.0,
+          "mean": 31451.160000000003,
+          "min": 30146.3,
+          "n": 5,
+          "std": 1458.9574052726832
+        },
+        "utilization_fraction": {
+          "max": 1.0,
+          "mean": 0.9944199999999999,
+          "min": 0.9889,
+          "n": 5,
+          "std": 0.003510213668710211
+        }
+      },
+      "runs": 5
+    }
+  },
+  "calibration": {
+    "distance_m": -0.008824928760021784,
+    "fit_seconds": 0.3759372120000535,
+    "fuel_density": 3.065484002535971,
+    "intercept": -1.186329626758788,
+    "moisture": -4.920272592309179,
+    "slope_deg": 0.04523845206896157,
+    "training_brier": 0.11629153162989235,
+    "training_rows": 12000,
+    "wind_toward_ms": 0.12152957707054571
+  },
+  "common_random_numbers": true,
+  "comparisons_vs_no_intervention": {
+    "conventional": {
+      "burned_area_change_pct": -0.017763041032635554,
+      "burned_area_reduction_pct": 0.017763041032635554,
+      "paired_final_affected_difference": [
+        {
+          "none": 3379,
+          "seed": 2026,
+          "strategy": 3379
+        },
+        {
+          "none": 3323,
+          "seed": 2027,
+          "strategy": 3322
+        },
+        {
+          "none": 3395,
+          "seed": 2028,
+          "strategy": 3395
+        },
+        {
+          "none": 3443,
+          "seed": 2029,
+          "strategy": 3443
+        },
+        {
+          "none": 3349,
+          "seed": 2030,
+          "strategy": 3347
+        }
+      ],
+      "protected_area_gain_cells": 0.599999999999909
+    },
+    "optimized": {
+      "burned_area_change_pct": -3.238794481615255,
+      "burned_area_reduction_pct": 3.238794481615255,
+      "paired_final_affected_difference": [
+        {
+          "none": 3379,
+          "seed": 2026,
+          "strategy": 3200
+        },
+        {
+          "none": 3323,
+          "seed": 2027,
+          "strategy": 3224
+        },
+        {
+          "none": 3395,
+          "seed": 2028,
+          "strategy": 3305
+        },
+        {
+          "none": 3443,
+          "seed": 2029,
+          "strategy": 3355
+        },
+        {
+          "none": 3349,
+          "seed": 2030,
+          "strategy": 3258
+        }
+      ],
+      "protected_area_gain_cells": 109.39999999999998
+    }
+  },
+  "cutoff_step": 42,
+  "generated_at_utc": "2026-12-21T15:20:54Z",
+  "horizon_minutes": 300,
+  "horizon_steps": 30,
+  "initial_mode": "truth",
+  "notes": [
+    "Synthetic benchmark on CAL01; not a real-world containment prediction.",
+    "Optimised assignment is a bounded receding-horizon heuristic, not a proven global optimum.",
+    "All strategies share identical initial state, weather, calibration, and random seeds."
+  ],
+  "scenario_id": "CAL01",
+  "seeds": [
+    2026,
+    2027,
+    2028,
+    2029,
+    2030
+  ],
+  "tag": "wind_shift",
+  "total_elapsed_seconds": 17.492033096000114,
+  "units": [
+    {
+      "capacity_cells": 8,
+      "cooldown_min": 30,
+      "speed_m_per_min": 90.0,
+      "start_cell": "C0000",
+      "start_index": 0,
+      "unit_id": "U1"
+    },
+    {
+      "capacity_cells": 10,
+      "cooldown_min": 40,
+      "speed_m_per_min": 80.0,
+      "start_cell": "C0063",
+      "start_index": 63,
+      "unit_id": "U2"
+    },
+    {
+      "capacity_cells": 12,
+      "cooldown_min": 45,
+      "speed_m_per_min": 70.0,
+      "start_cell": "C4032",
+      "start_index": 4032,
+      "unit_id": "U3"
+    },
+    {
+      "capacity_cells": 6,
+      "cooldown_min": 25,
+      "speed_m_per_min": 100.0,
+      "start_cell": "C4095",
+      "start_index": 4095,
+      "unit_id": "U4"
+    },
+    {
+      "capacity_cells": 14,
+      "cooldown_min": 50,
+      "speed_m_per_min": 60.0,
+      "start_cell": "C0032",
+      "start_index": 32,
+      "unit_id": "U5"
+    },
+    {
+      "capacity_cells": 9,
+      "cooldown_min": 35,
+      "speed_m_per_min": 85.0,
+      "start_cell": "C2048",
+      "start_index": 2048,
+      "unit_id": "U6"
+    }
+  ],
+  "wind_shift": {
+    "at_offset": 12,
+    "wind_from_deg": 270.0,
+    "wind_speed_ms": 12.0
+  }
+}

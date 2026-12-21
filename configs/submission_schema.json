@@ -1,0 +1,39 @@
+{
+  "schema_version": "provisional-v1",
+  "status": "provisional",
+  "description": "Provisional FIRELINE BLIND01/BLIND02 export schema. The official portal schema has not been released. Update column_aliases and required columns in this file when it is published; the scientific engine does not need to change.",
+  "key_columns": ["scenario_id", "cutoff_step", "cell_id"],
+  "columns": {
+    "scenario_id": {"dtype": "string", "required": true},
+    "cutoff_step": {"dtype": "integer", "required": true},
+    "cell_id": {"dtype": "string", "required": true},
+    "probability_active_burning": {"dtype": "float", "range": [0.0, 1.0], "required": true},
+    "probability_cumulative_affected": {"dtype": "float", "range": [0.0, 1.0], "required": true},
+    "probability_new_affected_30m": {"dtype": "float", "range": [0.0, 1.0], "required": true},
+    "probability_new_affected_60m": {"dtype": "float", "range": [0.0, 1.0], "required": true}
+  },
+  "probability_columns": [
+    "probability_active_burning",
+    "probability_cumulative_affected",
+    "probability_new_affected_30m",
+    "probability_new_affected_60m"
+  ],
+  "required_scenarios": ["BLIND01", "BLIND02"],
+  "required_horizons_minutes": [30, 60],
+  "expected_rows": 40960,
+  "expected_rows_per_checkpoint": 4096,
+  "logical_constraints": [
+    "probability_active_burning <= probability_cumulative_affected",
+    "probability_new_affected_30m <= probability_new_affected_60m",
+    "probability_new_affected_60m <= 1 - probability_cumulative_affected"
+  ],
+  "column_aliases": {
+    "scenario_id": "scenario_id",
+    "cutoff_step": "cutoff_step",
+    "cell_id": "cell_id",
+    "probability_active_burning": "probability_active_burning",
+    "probability_cumulative_affected": "probability_cumulative_affected",
+    "probability_new_affected_30m": "probability_new_affected_30m",
+    "probability_new_affected_60m": "probability_new_affected_60m"
+  }
+}

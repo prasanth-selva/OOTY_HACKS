@@ -12,6 +12,22 @@ This status must remain `blocked` until an authenticated operation completes
 and its evidence is recorded. A configured client alone is not evidence of
 meaningful utilization.
 
+## Current FIRELINE Tooling and Observed State
+
+- Backend: `GET /api/adaption/status` reads environment/SDK presence and any manifests under
+  `experiments/adaption/*/manifest.json`; it never contacts Adaption and never invents a run.
+- CLI: `fireline adaption-status` prints the same state.
+- Preflight script: `.venv/bin/python scripts/adaption_preflight.py` (add
+  `--require-completed` to exit non-zero until validated evidence exists). It validates the
+  required manifest fields: `run_id`, `operation`, `status`, `created_at_utc`, `dataset_id`,
+  `authorized_scenarios`, `rows_in`, `rows_out`, `artifact_sha256`, `blind_outcomes_excluded`,
+  `future_packets_excluded`.
+- Frontend: Adaption AI Lab page displays blocked/completed status, the completion gate, recorded
+  runs (none currently), and the supported workflow.
+- Observed in this workspace on 21 December 2026: `api_key_configured: false`,
+  `sdk_installed: false`, 0 recorded manifests, 0 completed runs, status `blocked`; core offline
+  pipeline unaffected.
+
 ## Verified Official Capabilities
 
 The following capabilities are documented by Adaption as of 21 December 2026:

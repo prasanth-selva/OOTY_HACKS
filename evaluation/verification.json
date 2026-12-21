@@ -1,0 +1,147 @@
+{
+  "blockers": [
+    "Adaption AI integration requires owner authentication and a verified experiment."
+  ],
+  "checks": [
+    {
+      "detail": "All processed tables match recorded SHA-256 fingerprints.",
+      "evidence": {
+        "tables": 10
+      },
+      "id": "data_integrity",
+      "name": "Processed tables and fingerprints",
+      "passed": true,
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "detail": "Model fingerprint matches metadata and provenance is CAL01-only.",
+      "evidence": null,
+      "id": "model_artifact",
+      "name": "Trained model integrity",
+      "passed": true,
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "detail": "Fusion weights {'new_30m': 1.0, 'new_60m': 1.0}; CAL01-only provenance.",
+      "evidence": {
+        "fusion_weights": {
+          "new_30m": 1.0,
+          "new_60m": 1.0
+        },
+        "holdout_improvement_pct": {
+          "new_affected_3": 14.14309704434317,
+          "new_affected_6": 12.716245330342158
+        }
+      },
+      "id": "physics_fusion",
+      "name": "Physics-ML fusion artifact",
+      "passed": true,
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "detail": "40,960 rows; every blind checkpoint covers 4,096 cells; probability invariants hold.",
+      "evidence": {
+        "determinism_sidecar_matches": true,
+        "logical_validator": "passed",
+        "rows": 40960,
+        "scenario_checkpoint_pairs": 10,
+        "sha256": "050b7290c1447b651e8adfbae1b15a9b25cbe1e2c8fabe0610621b1ffa89ddbc"
+      },
+      "id": "blind_export",
+      "name": "Blind prediction export",
+      "passed": true,
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "detail": "nominal: reductions {'conventional': 0.11, 'optimized': 3.47}, violations 0; wind_shift: reductions {'conventional': 0.02, 'optimized': 3.24}, violations 0",
+      "evidence": {
+        "nominal": {
+          "burned_area_reduction_pct": {
+            "conventional": 0.11,
+            "optimized": 3.47
+          },
+          "common_random_numbers": true,
+          "constraint_violations": 0,
+          "cutoff_step": 42,
+          "horizon_steps": 30,
+          "seeds": [
+            2026,
+            2027,
+            2028,
+            2029,
+            2030
+          ]
+        },
+        "wind_shift": {
+          "burned_area_reduction_pct": {
+            "conventional": 0.02,
+            "optimized": 3.24
+          },
+          "common_random_numbers": true,
+          "constraint_violations": 0,
+          "cutoff_step": 42,
+          "horizon_steps": 30,
+          "seeds": [
+            2026,
+            2027,
+            2028,
+            2029,
+            2030
+          ]
+        }
+      },
+      "id": "strategy_benchmarks",
+      "name": "Strategy benchmark evidence",
+      "passed": true,
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "detail": "6 units loaded; all speed, capacity, and cooldown limits positive.",
+      "evidence": null,
+      "id": "resource_constraints",
+      "name": "Resource constraints",
+      "passed": true,
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "detail": "Injected future thermal and weather packets did not change the cutoff-18 reconstruction; arrival gate admits only available_step <= T. Calibration truth contains CAL01 only.",
+      "evidence": {
+        "blind_truth_absent": true,
+        "future_packet_isolation": true
+      },
+      "id": "future_leakage",
+      "name": "Temporal leakage checks",
+      "passed": true,
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "detail": "All runtime artifacts are local and versioned by fingerprint.",
+      "evidence": null,
+      "id": "offline_readiness",
+      "name": "Offline readiness",
+      "passed": true,
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "detail": "Blocked: no authenticated Adaption AI experiment exists. See docs/ADAPTION_AI_INTEGRATION.md.",
+      "evidence": null,
+      "id": "adaption_ai",
+      "name": "Adaption AI evidence",
+      "passed": false,
+      "required": false,
+      "status": "blocked"
+    }
+  ],
+  "failed_required_checks": [],
+  "generated_at_utc": "2026-12-21T17:21:27Z",
+  "status": "ok",
+  "submission_schema_status": "provisional"
+}

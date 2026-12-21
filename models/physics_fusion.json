@@ -1,0 +1,313 @@
+{
+  "archive_sha256": "ecc1ed79b0552878ba48b84152e3237c7b8b811c6aa6060655dc225bc7123e08",
+  "artifact_version": "physics-fusion-v1",
+  "authorized_scenarios": [
+    "CAL01"
+  ],
+  "calibrator_selection": {
+    "new_30m": {
+      "intercept": -2.903521173017278,
+      "slope": 0.25119618586576814
+    },
+    "new_60m": {
+      "intercept": -2.6142434588254218,
+      "slope": 0.22619819920890036
+    }
+  },
+  "calibrators": {
+    "new_30m": {
+      "intercept": -2.832344867493762,
+      "slope": 0.2021304040724757
+    },
+    "new_60m": {
+      "intercept": -2.4814378806546626,
+      "slope": 0.1809745463043079
+    }
+  },
+  "elapsed_seconds": 6.942191564000495,
+  "fusion_weights": {
+    "new_30m": 1.0,
+    "new_60m": 1.0
+  },
+  "generated_at_utc": "2026-12-21T16:29:33Z",
+  "holdout": {
+    "new_affected_3": {
+      "brier_improvement_vs_baseline_pct": 14.14309704434317,
+      "fused_selected": {
+        "brier_score": 0.05656998790987875,
+        "confusion_matrix": [
+          [
+            3854,
+            0
+          ],
+          [
+            242,
+            0
+          ]
+        ],
+        "ece_10_bin": 0.017717470867448216,
+        "f1": 0.0,
+        "log_loss": 0.23999311936339277,
+        "positive_count": 242,
+        "pr_auc": 0.04546970942365251,
+        "precision": 0.0,
+        "recall": 0.0,
+        "roc_auc": 0.3853107429438986,
+        "row_count": 4096
+      },
+      "fusion_weight_on_physics": 1.0,
+      "holdout_cutoff": 66,
+      "physics_calibrated": {
+        "brier_score": 0.05656998790987875,
+        "confusion_matrix": [
+          [
+            3854,
+            0
+          ],
+          [
+            242,
+            0
+          ]
+        ],
+        "ece_10_bin": 0.017717470867448216,
+        "f1": 0.0,
+        "log_loss": 0.23999311936339277,
+        "positive_count": 242,
+        "pr_auc": 0.04546970942365251,
+        "precision": 0.0,
+        "recall": 0.0,
+        "roc_auc": 0.3853107429438986,
+        "row_count": 4096
+      },
+      "physics_raw": {
+        "brier_score": 0.13509453667534724,
+        "confusion_matrix": [
+          [
+            3339,
+            515
+          ],
+          [
+            234,
+            8
+          ]
+        ],
+        "ece_10_bin": 0.21162923177083331,
+        "f1": 0.02091503267973856,
+        "log_loss": 0.5066744411625251,
+        "positive_count": 242,
+        "pr_auc": 0.04546970942365251,
+        "precision": 0.015296367112810707,
+        "recall": 0.03305785123966942,
+        "roc_auc": 0.3853107429438986,
+        "row_count": 4096
+      },
+      "reconstruction_baseline": {
+        "brier_score": 0.06588868915886226,
+        "confusion_matrix": [
+          [
+            3841,
+            13
+          ],
+          [
+            242,
+            0
+          ]
+        ],
+        "ece_10_bin": 0.0666594896305916,
+        "f1": 0.0,
+        "log_loss": 0.3972021887523118,
+        "positive_count": 242,
+        "pr_auc": 0.04431341664643951,
+        "precision": 0.0,
+        "recall": 0.0,
+        "roc_auc": 0.3902106644593789,
+        "row_count": 4096
+      }
+    },
+    "new_affected_6": {
+      "brier_improvement_vs_baseline_pct": 12.716245330342158,
+      "fused_selected": {
+        "brier_score": 0.09270231248240786,
+        "confusion_matrix": [
+          [
+            3687,
+            0
+          ],
+          [
+            409,
+            0
+          ]
+        ],
+        "ece_10_bin": 0.0462849221721924,
+        "f1": 0.0,
+        "log_loss": 0.3415110824641404,
+        "positive_count": 409,
+        "pr_auc": 0.07225685293069685,
+        "precision": 0.0,
+        "recall": 0.0,
+        "roc_auc": 0.35033816694220027,
+        "row_count": 4096
+      },
+      "fusion_weight_on_physics": 1.0,
+      "holdout_cutoff": 66,
+      "physics_calibrated": {
+        "brier_score": 0.09270231248240786,
+        "confusion_matrix": [
+          [
+            3687,
+            0
+          ],
+          [
+            409,
+            0
+          ]
+        ],
+        "ece_10_bin": 0.0462849221721924,
+        "f1": 0.0,
+        "log_loss": 0.3415110824641404,
+        "positive_count": 409,
+        "pr_auc": 0.07225685293069685,
+        "precision": 0.0,
+        "recall": 0.0,
+        "roc_auc": 0.35033816694220027,
+        "row_count": 4096
+      },
+      "physics_raw": {
+        "brier_score": 0.35804790920681423,
+        "confusion_matrix": [
+          [
+            1444,
+            2243
+          ],
+          [
+            250,
+            159
+          ]
+        ],
+        "ece_10_bin": 0.44139607747395837,
+        "f1": 0.11312700106723586,
+        "log_loss": 1.0887807852946803,
+        "positive_count": 409,
+        "pr_auc": 0.07226229536649253,
+        "precision": 0.06619483763530391,
+        "recall": 0.38875305623471884,
+        "roc_auc": 0.35036568714634053,
+        "row_count": 4096
+      },
+      "reconstruction_baseline": {
+        "brier_score": 0.10620797974750008,
+        "confusion_matrix": [
+          [
+            3674,
+            13
+          ],
+          [
+            409,
+            0
+          ]
+        ],
+        "ece_10_bin": 0.10996251255674078,
+        "f1": 0.0,
+        "log_loss": 0.5671842682969038,
+        "positive_count": 409,
+        "pr_auc": 0.07370474161983118,
+        "precision": 0.0,
+        "recall": 0.0,
+        "roc_auc": 0.38351294411143894,
+        "row_count": 4096
+      }
+    }
+  },
+  "holdout_cutoff": 66,
+  "notes": [
+    "Synthetic benchmark only; BLIND01/BLIND02 outcomes were never used.",
+    "Physics kernel is fitted from supplied historical transitions; calibration uses CAL01 labels only.",
+    "Active-burning and cumulative-affected targets keep the validation-selected logistic/reconstruction predictors; fusion applies to new-spread horizons."
+  ],
+  "physics_config": {
+    "burn_duration_steps": 6,
+    "environment_weight": 1.0,
+    "horizon_steps": 6,
+    "members": 24,
+    "seed": 777,
+    "spread_bias": 0.0
+  },
+  "training_cutoffs": [
+    18,
+    30,
+    42,
+    54
+  ],
+  "transition_kernel": {
+    "distance_m": -0.008824928760021784,
+    "fit_seconds": 0.40620278000005783,
+    "fuel_density": 3.065484002535971,
+    "intercept": -1.186329626758788,
+    "moisture": -4.920272592309179,
+    "slope_deg": 0.04523845206896157,
+    "training_brier": 0.11629153162989235,
+    "training_rows": 12000,
+    "wind_toward_ms": 0.12152957707054571
+  },
+  "validation_cutoff": 54,
+  "weight_selection": {
+    "new_30m": {
+      "baseline_brier": 0.058060813720846,
+      "baseline_column": "active_probability",
+      "brier_by_weight": [
+        {
+          "brier_score": 0.058060813720846,
+          "weight": 0.0
+        },
+        {
+          "brier_score": 0.05558083848508412,
+          "weight": 0.25
+        },
+        {
+          "brier_score": 0.05381392085657409,
+          "weight": 0.5
+        },
+        {
+          "brier_score": 0.05276006083531591,
+          "weight": 0.75
+        },
+        {
+          "brier_score": 0.05241925842130958,
+          "weight": 1.0
+        }
+      ],
+      "calibrated_physics_brier": 0.05241925842130958,
+      "selected_weight_on_physics": 1.0,
+      "validation_cutoff": 54
+    },
+    "new_60m": {
+      "baseline_brier": 0.10287376314683404,
+      "baseline_column": "affected_probability",
+      "brier_by_weight": [
+        {
+          "brier_score": 0.10287376314683404,
+          "weight": 0.0
+        },
+        {
+          "brier_score": 0.09903401803841817,
+          "weight": 0.25
+        },
+        {
+          "brier_score": 0.09630590105501464,
+          "weight": 0.5
+        },
+        {
+          "brier_score": 0.09468941219662351,
+          "weight": 0.75
+        },
+        {
+          "brier_score": 0.09418455146324473,
+          "weight": 1.0
+        }
+      ],
+      "calibrated_physics_brier": 0.09418455146324473,
+      "selected_weight_on_physics": 1.0,
+      "validation_cutoff": 54
+    }
+  }
+}

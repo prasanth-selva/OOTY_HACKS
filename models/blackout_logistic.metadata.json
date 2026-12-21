@@ -1,0 +1,724 @@
+{
+  "authorized_training_scenarios": [
+    "CAL01"
+  ],
+  "dataset_archive_sha256": "ecc1ed79b0552878ba48b84152e3237c7b8b811c6aa6060655dc225bc7123e08",
+  "feature_importance": {
+    "affected_now": [
+      {
+        "coefficient": -5.336410549135142,
+        "feature": "category__land_cover_rock"
+      },
+      {
+        "coefficient": 1.3285996958237989,
+        "feature": "numeric__neighbor_observation_count"
+      },
+      {
+        "coefficient": 1.114866849028028,
+        "feature": "numeric__cutoff_step"
+      },
+      {
+        "coefficient": -1.069709444168447,
+        "feature": "numeric__x_m"
+      },
+      {
+        "coefficient": 1.0456787161137884,
+        "feature": "category__land_cover_forest"
+      },
+      {
+        "coefficient": 1.015385450427829,
+        "feature": "category__land_cover_shrub"
+      },
+      {
+        "coefficient": 0.9469375869220936,
+        "feature": "category__land_cover_grass"
+      },
+      {
+        "coefficient": -0.5468757804111926,
+        "feature": "numeric__observation_confidence"
+      },
+      {
+        "coefficient": 0.518693422790301,
+        "feature": "numeric__wind_from_cos"
+      },
+      {
+        "coefficient": 0.5012746768072875,
+        "feature": "numeric__sensor_coverage"
+      },
+      {
+        "coefficient": 0.4845500136699859,
+        "feature": "numeric__source_count"
+      },
+      {
+        "coefficient": -0.4339959388075718,
+        "feature": "numeric__mean_agreement"
+      },
+      {
+        "coefficient": 0.3664572514738211,
+        "feature": "numeric__weather_age_steps"
+      },
+      {
+        "coefficient": 0.3263100189369427,
+        "feature": "numeric__y_m"
+      },
+      {
+        "coefficient": 0.3180866140613262,
+        "feature": "numeric__thermal_current"
+      }
+    ],
+    "burning_now": [
+      {
+        "coefficient": -3.140889786042532,
+        "feature": "category__land_cover_rock"
+      },
+      {
+        "coefficient": 0.7152301335421568,
+        "feature": "numeric__state_confidence"
+      },
+      {
+        "coefficient": -0.5076591229600069,
+        "feature": "numeric__sensor_reliability"
+      },
+      {
+        "coefficient": 0.4908613242300672,
+        "feature": "numeric__observation_age_steps"
+      },
+      {
+        "coefficient": 0.47521999526666076,
+        "feature": "numeric__sensor_coverage"
+      },
+      {
+        "coefficient": 0.47154262307853073,
+        "feature": "numeric__mean_age_reliability"
+      },
+      {
+        "coefficient": 0.3302440740472772,
+        "feature": "numeric__thermal_peak"
+      },
+      {
+        "coefficient": -0.2728360039935793,
+        "feature": "numeric__x_m"
+      },
+      {
+        "coefficient": -0.22382690486844695,
+        "feature": "numeric__sensor_conflict"
+      },
+      {
+        "coefficient": 0.22257746187782987,
+        "feature": "numeric__temperature_c"
+      },
+      {
+        "coefficient": -0.21454470649153157,
+        "feature": "numeric__observation_confidence"
+      },
+      {
+        "coefficient": 0.18686259339928377,
+        "feature": "numeric__neighbor_observation_count"
+      },
+      {
+        "coefficient": -0.1740502742602489,
+        "feature": "numeric__thermal_current"
+      },
+      {
+        "coefficient": 0.1726301371313008,
+        "feature": "numeric__uncertainty"
+      },
+      {
+        "coefficient": -0.14360096163332675,
+        "feature": "numeric__wind_from_sin"
+      }
+    ],
+    "new_affected_3": [
+      {
+        "coefficient": -3.086031413772694,
+        "feature": "category__land_cover_rock"
+      },
+      {
+        "coefficient": 0.6735880996192155,
+        "feature": "numeric__sensor_coverage"
+      },
+      {
+        "coefficient": -0.5313283272871779,
+        "feature": "numeric__sensor_reliability"
+      },
+      {
+        "coefficient": 0.47176305068887536,
+        "feature": "numeric__observation_confidence"
+      },
+      {
+        "coefficient": 0.44548760949909605,
+        "feature": "numeric__observation_age_steps"
+      },
+      {
+        "coefficient": 0.4222021194283721,
+        "feature": "numeric__temperature_c"
+      },
+      {
+        "coefficient": -0.37132594319097695,
+        "feature": "numeric__weather_age_steps"
+      },
+      {
+        "coefficient": 0.3665326332263608,
+        "feature": "numeric__mean_age_reliability"
+      },
+      {
+        "coefficient": 0.33195644771855576,
+        "feature": "numeric__state_confidence"
+      },
+      {
+        "coefficient": -0.331330748821712,
+        "feature": "numeric__source_count"
+      },
+      {
+        "coefficient": -0.30498370011095094,
+        "feature": "numeric__wind_from_sin"
+      },
+      {
+        "coefficient": -0.27465809215271314,
+        "feature": "numeric__mean_agreement"
+      },
+      {
+        "coefficient": -0.2588137850298147,
+        "feature": "numeric__wind_speed_ms"
+      },
+      {
+        "coefficient": -0.2521006435865087,
+        "feature": "numeric__thermal_current"
+      },
+      {
+        "coefficient": -0.18202380943778124,
+        "feature": "numeric__sensor_conflict"
+      }
+    ],
+    "new_affected_6": [
+      {
+        "coefficient": -3.38768268755127,
+        "feature": "category__land_cover_rock"
+      },
+      {
+        "coefficient": 0.9858883007915745,
+        "feature": "numeric__sensor_coverage"
+      },
+      {
+        "coefficient": 0.5593766409911906,
+        "feature": "numeric__state_confidence"
+      },
+      {
+        "coefficient": -0.5144420874520672,
+        "feature": "numeric__source_count"
+      },
+      {
+        "coefficient": 0.48715817038361314,
+        "feature": "numeric__observation_age_steps"
+      },
+      {
+        "coefficient": -0.42253735983419055,
+        "feature": "numeric__sensor_reliability"
+      },
+      {
+        "coefficient": 0.3633281813414243,
+        "feature": "numeric__observation_confidence"
+      },
+      {
+        "coefficient": -0.32675107365433603,
+        "feature": "numeric__mean_agreement"
+      },
+      {
+        "coefficient": 0.3137117352911963,
+        "feature": "numeric__temperature_c"
+      },
+      {
+        "coefficient": 0.2964450209529757,
+        "feature": "numeric__mean_age_reliability"
+      },
+      {
+        "coefficient": -0.29116800970439405,
+        "feature": "numeric__weather_age_steps"
+      },
+      {
+        "coefficient": -0.28191694400441786,
+        "feature": "numeric__thermal_current"
+      },
+      {
+        "coefficient": 0.25111164239460787,
+        "feature": "category__land_cover_forest"
+      },
+      {
+        "coefficient": -0.22090426587645892,
+        "feature": "numeric__wind_from_sin"
+      },
+      {
+        "coefficient": -0.21309698003079947,
+        "feature": "numeric__sensor_conflict"
+      }
+    ]
+  },
+  "feature_schema": [
+    "cutoff_step",
+    "x_m",
+    "y_m",
+    "elevation",
+    "fuel_density",
+    "fuel_moisture",
+    "thermal_current",
+    "thermal_peak",
+    "observation_age_steps",
+    "source_count",
+    "mean_quality_hint",
+    "mean_agreement",
+    "mean_age_reliability",
+    "sensor_reliability",
+    "sensor_conflict",
+    "observation_confidence",
+    "sensor_coverage",
+    "neighbor_observation_count",
+    "state_confidence",
+    "uncertainty",
+    "weather_observation_count",
+    "weather_age_steps",
+    "weather_confidence",
+    "wind_speed_ms",
+    "wind_from_sin",
+    "wind_from_cos",
+    "temperature_c",
+    "humidity_fraction",
+    "land_cover"
+  ],
+  "limitations": [
+    "Synthetic benchmark only; not validated for real-world wildfire prediction.",
+    "Only one labelled scenario is supplied; the final checkpoint is a temporal holdout, not an independent event."
+  ],
+  "model_sha256": "f2d4c2be252f95af9aaf2011250ecf8d8b0342423a7d45d4fe70bf30b4ef859e",
+  "model_type": "validation_selected_logistic_or_reconstruction_baseline",
+  "model_version": "blackout-logistic-v1",
+  "physics_fusion": {
+    "artifact_version": "physics-fusion-v1",
+    "calibrators": {
+      "new_30m": {
+        "intercept": -2.832344867493762,
+        "slope": 0.2021304040724757
+      },
+      "new_60m": {
+        "intercept": -2.4814378806546626,
+        "slope": 0.1809745463043079
+      }
+    },
+    "fusion_weights": {
+      "new_30m": 1.0,
+      "new_60m": 1.0
+    },
+    "holdout": {
+      "new_affected_3": {
+        "brier_improvement_vs_baseline_pct": 14.14309704434317,
+        "fused_selected": {
+          "brier_score": 0.05656998790987875,
+          "confusion_matrix": [
+            [
+              3854,
+              0
+            ],
+            [
+              242,
+              0
+            ]
+          ],
+          "ece_10_bin": 0.017717470867448216,
+          "f1": 0.0,
+          "log_loss": 0.23999311936339277,
+          "positive_count": 242,
+          "pr_auc": 0.04546970942365251,
+          "precision": 0.0,
+          "recall": 0.0,
+          "roc_auc": 0.3853107429438986,
+          "row_count": 4096
+        },
+        "fusion_weight_on_physics": 1.0,
+        "holdout_cutoff": 66,
+        "physics_calibrated": {
+          "brier_score": 0.05656998790987875,
+          "confusion_matrix": [
+            [
+              3854,
+              0
+            ],
+            [
+              242,
+              0
+            ]
+          ],
+          "ece_10_bin": 0.017717470867448216,
+          "f1": 0.0,
+          "log_loss": 0.23999311936339277,
+          "positive_count": 242,
+          "pr_auc": 0.04546970942365251,
+          "precision": 0.0,
+          "recall": 0.0,
+          "roc_auc": 0.3853107429438986,
+          "row_count": 4096
+        },
+        "physics_raw": {
+          "brier_score": 0.13509453667534724,
+          "confusion_matrix": [
+            [
+              3339,
+              515
+            ],
+            [
+              234,
+              8
+            ]
+          ],
+          "ece_10_bin": 0.21162923177083331,
+          "f1": 0.02091503267973856,
+          "log_loss": 0.5066744411625251,
+          "positive_count": 242,
+          "pr_auc": 0.04546970942365251,
+          "precision": 0.015296367112810707,
+          "recall": 0.03305785123966942,
+          "roc_auc": 0.3853107429438986,
+          "row_count": 4096
+        },
+        "reconstruction_baseline": {
+          "brier_score": 0.06588868915886226,
+          "confusion_matrix": [
+            [
+              3841,
+              13
+            ],
+            [
+              242,
+              0
+            ]
+          ],
+          "ece_10_bin": 0.0666594896305916,
+          "f1": 0.0,
+          "log_loss": 0.3972021887523118,
+          "positive_count": 242,
+          "pr_auc": 0.04431341664643951,
+          "precision": 0.0,
+          "recall": 0.0,
+          "roc_auc": 0.3902106644593789,
+          "row_count": 4096
+        }
+      },
+      "new_affected_6": {
+        "brier_improvement_vs_baseline_pct": 12.716245330342158,
+        "fused_selected": {
+          "brier_score": 0.09270231248240786,
+          "confusion_matrix": [
+            [
+              3687,
+              0
+            ],
+            [
+              409,
+              0
+            ]
+          ],
+          "ece_10_bin": 0.0462849221721924,
+          "f1": 0.0,
+          "log_loss": 0.3415110824641404,
+          "positive_count": 409,
+          "pr_auc": 0.07225685293069685,
+          "precision": 0.0,
+          "recall": 0.0,
+          "roc_auc": 0.35033816694220027,
+          "row_count": 4096
+        },
+        "fusion_weight_on_physics": 1.0,
+        "holdout_cutoff": 66,
+        "physics_calibrated": {
+          "brier_score": 0.09270231248240786,
+          "confusion_matrix": [
+            [
+              3687,
+              0
+            ],
+            [
+              409,
+              0
+            ]
+          ],
+          "ece_10_bin": 0.0462849221721924,
+          "f1": 0.0,
+          "log_loss": 0.3415110824641404,
+          "positive_count": 409,
+          "pr_auc": 0.07225685293069685,
+          "precision": 0.0,
+          "recall": 0.0,
+          "roc_auc": 0.35033816694220027,
+          "row_count": 4096
+        },
+        "physics_raw": {
+          "brier_score": 0.35804790920681423,
+          "confusion_matrix": [
+            [
+              1444,
+              2243
+            ],
+            [
+              250,
+              159
+            ]
+          ],
+          "ece_10_bin": 0.44139607747395837,
+          "f1": 0.11312700106723586,
+          "log_loss": 1.0887807852946803,
+          "positive_count": 409,
+          "pr_auc": 0.07226229536649253,
+          "precision": 0.06619483763530391,
+          "recall": 0.38875305623471884,
+          "roc_auc": 0.35036568714634053,
+          "row_count": 4096
+        },
+        "reconstruction_baseline": {
+          "brier_score": 0.10620797974750008,
+          "confusion_matrix": [
+            [
+              3674,
+              13
+            ],
+            [
+              409,
+              0
+            ]
+          ],
+          "ece_10_bin": 0.10996251255674078,
+          "f1": 0.0,
+          "log_loss": 0.5671842682969038,
+          "positive_count": 409,
+          "pr_auc": 0.07370474161983118,
+          "precision": 0.0,
+          "recall": 0.0,
+          "roc_auc": 0.38351294411143894,
+          "row_count": 4096
+        }
+      }
+    },
+    "holdout_cutoff": 66,
+    "physics_config": {
+      "burn_duration_steps": 6,
+      "environment_weight": 1.0,
+      "horizon_steps": 6,
+      "members": 24,
+      "seed": 777,
+      "spread_bias": 0.0
+    },
+    "validation_cutoff": 54
+  },
+  "random_seed": 2026,
+  "selected_predictors": {
+    "affected_now": "logistic",
+    "burning_now": "logistic",
+    "new_affected_3": "reconstruction_baseline",
+    "new_affected_6": "reconstruction_baseline"
+  },
+  "validation": {
+    "split": {
+      "method": "forward_checkpoint_holdout",
+      "training_cutoffs": [
+        18,
+        30,
+        42,
+        54
+      ],
+      "training_rows": 16384,
+      "validation_cutoff": 66,
+      "validation_rows": 4096
+    },
+    "targets": {
+      "affected_now": {
+        "logistic": {
+          "brier_score": 0.12030421818087193,
+          "confusion_matrix": [
+            [
+              932,
+              244
+            ],
+            [
+              443,
+              2477
+            ]
+          ],
+          "ece_10_bin": 0.09877786017710466,
+          "f1": 0.8782130827867399,
+          "log_loss": 0.3846897532547413,
+          "positive_count": 2920,
+          "pr_auc": 0.9505426171970873,
+          "precision": 0.910327085630283,
+          "recall": 0.8482876712328767,
+          "roc_auc": 0.9009245992917715,
+          "row_count": 4096
+        },
+        "reconstruction_baseline": {
+          "brier_score": 0.6022580276562141,
+          "confusion_matrix": [
+            [
+              1175,
+              1
+            ],
+            [
+              2908,
+              12
+            ]
+          ],
+          "ece_10_bin": 0.6418239467300648,
+          "f1": 0.008182748039549948,
+          "log_loss": 3.2529697384803122,
+          "positive_count": 2920,
+          "pr_auc": 0.8606248264006537,
+          "precision": 0.9230769230769231,
+          "recall": 0.00410958904109589,
+          "roc_auc": 0.7298300484577392,
+          "row_count": 4096
+        },
+        "selected_predictor": "logistic",
+        "selection_metric": "brier_score"
+      },
+      "burning_now": {
+        "logistic": {
+          "brier_score": 0.09616719840929325,
+          "confusion_matrix": [
+            [
+              3697,
+              1
+            ],
+            [
+              398,
+              0
+            ]
+          ],
+          "ece_10_bin": 0.08209033848074762,
+          "f1": 0.0,
+          "log_loss": 0.35238861789369064,
+          "positive_count": 398,
+          "pr_auc": 0.08229082749483259,
+          "precision": 0.0,
+          "recall": 0.0,
+          "roc_auc": 0.43143244616810394,
+          "row_count": 4096
+        },
+        "reconstruction_baseline": {
+          "brier_score": 0.09856838276761418,
+          "confusion_matrix": [
+            [
+              3688,
+              10
+            ],
+            [
+              395,
+              3
+            ]
+          ],
+          "ece_10_bin": 0.0892195012086272,
+          "f1": 0.014598540145985401,
+          "log_loss": 0.8302823425714719,
+          "positive_count": 398,
+          "pr_auc": 0.08507765050533093,
+          "precision": 0.23076923076923078,
+          "recall": 0.007537688442211055,
+          "roc_auc": 0.4391026250777957,
+          "row_count": 4096
+        },
+        "selected_predictor": "logistic",
+        "selection_metric": "brier_score"
+      },
+      "new_affected_3": {
+        "logistic": {
+          "brier_score": 0.06627675373646992,
+          "confusion_matrix": [
+            [
+              3854,
+              0
+            ],
+            [
+              242,
+              0
+            ]
+          ],
+          "ece_10_bin": 0.08318594265158732,
+          "f1": 0.0,
+          "log_loss": 0.2689002422720004,
+          "positive_count": 242,
+          "pr_auc": 0.04449371048482305,
+          "precision": 0.0,
+          "recall": 0.0,
+          "roc_auc": 0.3862660668104834,
+          "row_count": 4096
+        },
+        "reconstruction_baseline": {
+          "brier_score": 0.06588868915886226,
+          "confusion_matrix": [
+            [
+              3841,
+              13
+            ],
+            [
+              242,
+              0
+            ]
+          ],
+          "ece_10_bin": 0.0666594896305916,
+          "f1": 0.0,
+          "log_loss": 0.5708594462222021,
+          "positive_count": 242,
+          "pr_auc": 0.04431341664643951,
+          "precision": 0.0,
+          "recall": 0.0,
+          "roc_auc": 0.3902106644593789,
+          "row_count": 4096
+        },
+        "selected_predictor": "reconstruction_baseline",
+        "selection_metric": "brier_score"
+      },
+      "new_affected_6": {
+        "logistic": {
+          "brier_score": 0.10655693585173062,
+          "confusion_matrix": [
+            [
+              3682,
+              5
+            ],
+            [
+              408,
+              1
+            ]
+          ],
+          "ece_10_bin": 0.09334994252674612,
+          "f1": 0.004819277108433735,
+          "log_loss": 0.3749138129293979,
+          "positive_count": 409,
+          "pr_auc": 0.08342229008111206,
+          "precision": 0.16666666666666666,
+          "recall": 0.0024449877750611247,
+          "roc_auc": 0.4331905598405287,
+          "row_count": 4096
+        },
+        "reconstruction_baseline": {
+          "brier_score": 0.10620797974750008,
+          "confusion_matrix": [
+            [
+              3674,
+              13
+            ],
+            [
+              409,
+              0
+            ]
+          ],
+          "ece_10_bin": 0.10996251255674078,
+          "f1": 0.0,
+          "log_loss": 0.7082807891977321,
+          "positive_count": 409,
+          "pr_auc": 0.07370474161983118,
+          "precision": 0.0,
+          "recall": 0.0,
+          "roc_auc": 0.38351294411143894,
+          "row_count": 4096
+        },
+        "selected_predictor": "reconstruction_baseline",
+        "selection_metric": "brier_score"
+      }
+    }
+  }
+}

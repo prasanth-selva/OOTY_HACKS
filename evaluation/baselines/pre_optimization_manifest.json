@@ -1,0 +1,42 @@
+{
+  "baseline_id": "pre-scientific-optimization-2026-12-21",
+  "source_commit_before_checkpoint": "9c908e7",
+  "status": "frozen_before_phase_2_optimization",
+  "evaluation_protocol": {
+    "model_holdout": "CAL01 checkpoint 66, previously inspected and not pristine",
+    "containment_seeds": [2026, 2027, 2028, 2029, 2030],
+    "containment_horizon_steps": 30,
+    "common_random_numbers": true
+  },
+  "model_metrics": {
+    "burning_now": {"brier": 0.0961671984, "pr_auc": 0.0822908275, "roc_auc": 0.4314324462, "f1": 0.0},
+    "affected_now": {"brier": 0.1203042182, "pr_auc": 0.9505426172, "roc_auc": 0.9009245993, "f1": 0.8782130828},
+    "new_affected_3": {"brier": 0.0565699879, "pr_auc": 0.0454697094, "roc_auc": 0.3853107429, "f1": 0.0},
+    "new_affected_6": {"brier": 0.0927023125, "pr_auc": 0.0722568529, "roc_auc": 0.3503381669, "f1": 0.0}
+  },
+  "containment_metrics": {
+    "nominal_optimized_affected_reduction_pct": 3.47,
+    "wind_shift_optimized_affected_reduction_pct": 3.24,
+    "nominal_coordination_efficiency_mean": 0.21398,
+    "wind_shift_coordination_efficiency_mean": 0.15544,
+    "constraint_violations": 0,
+    "contained_within_horizon": false
+  },
+  "artifact_sha256": {
+    "evaluation/model_evaluation.json": "9087d45ee36be04912d6e54ae1d054ed25547280e663a7c10081141d0ca43e9c",
+    "evaluation/strategy_benchmark_nominal.json": "74ab28293f86aada28c7a88bef3fea1ab787b0a1514e397a46217eda514232c0",
+    "evaluation/strategy_benchmark_wind_shift.json": "d882a2a9b96834ec936fed7f9166a2af93a653826f7131dfe0e28eeffde5dc7f",
+    "models/blackout_logistic.metadata.json": "1d4cfe531d29e91efcd1adcfd423006b362823374227a81f1c0561a220e77397",
+    "models/physics_fusion.json": "136dfbb4b7f9cbd955de7b67adaf31b4a5ca2f1d1406d33fe4397d1ae5248f34",
+    "outputs/blind_predictions_provisional.csv": "050b7290c1447b651e8adfbae1b15a9b25cbe1e2c8fabe0610621b1ffa89ddbc"
+  },
+  "verification": {
+    "python_tests": "passed with 14 Playwright tests skipped when browser services were unavailable",
+    "ruff": "passed",
+    "bandit": "passed",
+    "pip_audit": "no known vulnerabilities",
+    "artifact_verification": "passed",
+    "frontend_checks": "not run in baseline verification because pnpm was not installed on PATH",
+    "adaption_ai": "blocked_pending_owner_authentication"
+  }
+}
