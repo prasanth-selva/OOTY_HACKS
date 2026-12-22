@@ -116,7 +116,7 @@ export function EvaluationCenter() {
         </div>
       )}
 
-      <div className="grid gap-4 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <Card className="xl:col-span-7" title="Verification checks" subtitle={`Generated ${verification.generated_at_utc}`} icon={<ClipboardCheck className="h-4 w-4" />}>
           <div className="divide-y divide-ink-800">
             {checks.map((check) => (

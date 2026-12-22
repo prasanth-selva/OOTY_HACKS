@@ -141,7 +141,7 @@ export function BlackoutCommand() {
         />
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <Card
           className="xl:col-span-8"
           title="Hidden-state reconstruction map"

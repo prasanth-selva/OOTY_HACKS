@@ -31,7 +31,7 @@ generated in this workspace. Status meanings:
 | FL-15 | Use the original 64 × 64 grid at 100 m resolution and 10-minute intervals | Shared constants in `world.py`; validation rejects misaligned grids | 4,096-cell coverage checks; grid constants in API/OpenAPI payloads; horizon checks | Implemented |
 | FL-16 | Use limited resources and mandatory core simulation datasets | Units loaded from `core_reference/resources.csv`; terrain/weather/transitions loaded from archive | `test_resources_are_loaded_from_supplied_table`, `test_unit_count_is_not_hardcoded`, model metadata fingerprints | Implemented |
 | FL-17 | Core simulation must work without continuous internet; software only | Local files, serialized artifacts, offline CLI, loopback backend | `scripts/offline_check.sh` inside `unshare -rn`: network blocked, verify + simulate + infer succeed, export hash matches | Implemented |
-| FL-18 | Deliver functional platform, reproducible pipeline, interactive UI, quantitative comparison, source and technical docs | CLI, FastAPI backend, React UI, locked deps, scripts, 15 docs | 70 unit/API tests + 14 browser tests, `verify.sh`, submission bundle, `docs/JUDGE_DEMO_GUIDE.md` | Implemented |
+| FL-18 | Deliver functional platform, reproducible pipeline, interactive UI, quantitative comparison, source and technical docs | CLI, FastAPI backend, React UI, locked deps, scripts, technical docs | 71 unit/API tests + 24 live browser tests, `verify.sh`, submission bundle, `docs/JUDGE_DEMO_GUIDE.md` | Implemented |
 
 ## BLACKOUT bonus mission
 

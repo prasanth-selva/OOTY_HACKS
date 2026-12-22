@@ -105,7 +105,7 @@ export function SimulationLab() {
         }
       />
 
-      <div className="grid gap-4 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <Card className="xl:col-span-6" title="Experiment setup" icon={<FlaskConical className="h-4 w-4" />}>
           <div className="grid gap-3 p-4 sm:grid-cols-2">
             <label className="space-y-1 text-xs text-slate-400">

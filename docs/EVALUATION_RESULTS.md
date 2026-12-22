@@ -121,7 +121,7 @@ Paired per-seed final-affected differences (strategy − none):
 - Wind-shift optimized: −179, −99, −90, −88, −91 cells (all 5 seeds better).
 - Wind-shift conventional: 0, −1, 0, 0, −2 cells.
 
-Runtime: 18.5 s (nominal) and 17.5 s (wind shift) for 15 strategy runs each.
+Latest rerun: 8.8 s (nominal) and 7.8 s (wind shift) for 15 strategy runs each.
 Artifacts: `evaluation/strategy_benchmark_{nominal,wind_shift}.json`,
 `outputs/benchmarks/benchmark_{nominal,wind_shift}_run*.csv`.
 
@@ -180,7 +180,8 @@ Result: **14 passed**, 0 failed.
 
 `evaluation/verification.json`: status `ok`, no failed required checks; blockers list only the
 Adaption AI authentication/experiment requirement. The `adaption_ai` check is non-blocking and
-`blocked`. Submission package: verification `ok`; bundle has 133 files, about 940 kB compressed.
+`blocked`. Submission package: verification `ok`; bundle has 150 files and is about 26.8 MB
+compressed (the trained Extra Trees artifact accounts for most of the Phase 2 size increase).
 
 ## 11. Adaption AI
 
@@ -195,14 +196,15 @@ No GPU acceleration is used or required.
 
 | Command | Wall time | Peak child RSS (upper bound across measured CLI runs) |
 |---|---:|---:|
-| `fireline train` (features + 4 logistic models + 24-member fusion calibration) | 18.0 s | ≤ 347 MB |
-| `fireline infer` (5 blind checkpoints + physics fusion + export validation) | 21.1 s | ≤ 347 MB |
+| `fireline train` (28 engineered features, five candidate families, rolling-origin selection, calibration) | 205.8 s | not remeasured |
+| `fireline infer` (10 blind scenario/checkpoint pairs + export validation) | 5.7 s | 502 MiB |
 | `fireline simulate --strategy optimized --steps 30` | 5.4 s (in-process simulation 2.16 s) | ≤ 347 MB |
 | `fireline simulate --strategy none --steps 30` | 2.6 s (in-process simulation 0.10 s) | ≤ 347 MB |
 | `fireline verify` | 3.1 s | ≤ 347 MB |
-| `fireline benchmark --all --seeds 5` (30 runs total) | 18.5 s nominal + 17.5 s wind shift (recorded in report) | — |
+| `fireline benchmark --all --seeds 5` (30 runs total) | 8.8 s nominal + 7.8 s wind shift (recorded in report) | — |
 
-Memory values are peak resident set size observed via `resource.getrusage(RUSAGE_CHILDREN)` and
-include Python imports (NumPy/pandas/SciPy/scikit-learn). The optimized simulation spends most of
+The Phase 2 inference result was remeasured on 22 December 2026. Memory values are peak resident
+set size observed via `resource.getrusage(RUSAGE_CHILDREN)` and include Python imports
+(NumPy/pandas/SciPy/scikit-learn). The optimized simulation spends most of
 its time in the 6-member forecast risk provider, which is cached for 3 steps at a time.
 Frontend production build (Vite 6) completed in about 14–19 s on the same machine.

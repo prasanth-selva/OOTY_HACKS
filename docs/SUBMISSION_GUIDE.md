@@ -43,7 +43,7 @@ writing an invalid export.
 
 `fireline package` (or `POST /api/exports/package`, or the Evaluation Center button) builds:
 
-- `outputs/submission/FIRELINE_submission_bundle.zip` (133 files, ≈940 kB compressed)
+- `outputs/submission/FIRELINE_submission_bundle.zip` (150 files, about 26.8 MB compressed)
 - `outputs/submission/MANIFEST.json`
 
 Manifest contents:

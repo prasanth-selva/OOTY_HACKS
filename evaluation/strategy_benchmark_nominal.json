@@ -246,7 +246,7 @@
   },
   "calibration": {
     "distance_m": -0.008824928760021784,
-    "fit_seconds": 0.5084413160000167,
+    "fit_seconds": 0.13292856100088102,
     "fuel_density": 3.065484002535971,
     "intercept": -1.186329626758788,
     "moisture": -4.920272592309179,
@@ -323,7 +323,7 @@
     }
   },
   "cutoff_step": 42,
-  "generated_at_utc": "2026-12-21T15:20:36Z",
+  "generated_at_utc": "2026-12-22T08:10:30Z",
   "horizon_minutes": 300,
   "horizon_steps": 30,
   "initial_mode": "truth",
@@ -341,7 +341,7 @@
     2030
   ],
   "tag": "nominal",
-  "total_elapsed_seconds": 18.512133425000002,
+  "total_elapsed_seconds": 8.786311900999863,
   "units": [
     {
       "capacity_cells": 8,

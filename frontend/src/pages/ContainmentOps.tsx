@@ -85,7 +85,7 @@ export function ContainmentOps() {
         }
       />
 
-      <div className="grid gap-4 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <Card className="xl:col-span-5" title="Tasking configuration" icon={<Shield className="h-4 w-4" />}>
           <div className="space-y-3 p-4">
             <div className="grid grid-cols-2 gap-3">
