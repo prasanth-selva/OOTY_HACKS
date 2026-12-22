@@ -1,5 +1,22 @@
 # Resource Optimisation and Strategy Benchmarking
 
+## Phase 2 optimization experiments
+
+Three bounded variants were evaluated under the identical five seeds, terrain, weather, resource
+constraints, and 30-step horizon. None passed the multi-objective promotion gate:
+
+| Variant | Damage reduction | Coordination efficiency | Decision |
+|---|---:|---:|---|
+| Existing planner | 3.47% | 0.214 | Retained |
+| Perimeter-first | 3.14% | 0.309 | Reject: damage regression |
+| Hybrid active/perimeter | 3.06% | 0.288 | Reject: damage regression |
+| Capacity-aware sectors | 3.14% | 0.232 | Reject: damage regression |
+
+All runs had zero operational constraint violations. The original planner remains deployed because
+the supplied capacity is more effective extinguishing active spread sources, even though that
+lowers the metric defined as treatments that remain unaffected. Evidence is retained in
+`evaluation/strategy_benchmark_candidate_*.json` and the scientific experiment ledger.
+
 ## Strategies compared
 
 All strategies run on the same initial state, weather series, physics calibration, and random

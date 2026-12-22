@@ -196,8 +196,9 @@ def main() -> None:
                 "holdout": {
                     target: {
                         "brier_fused": values["fused_selected"]["brier_score"],
-                        "brier_baseline": values["reconstruction_baseline"]["brier_score"],
-                        "improvement_pct": values["brier_improvement_vs_baseline_pct"],
+                        "brier_ml": values["ml_selected"]["brier_score"],
+                        "pr_auc_fused": values["fused_selected"]["pr_auc"],
+                        "roc_auc_fused": values["fused_selected"]["roc_auc"],
                     }
                     for target, values in artifact["holdout"].items()
                 },

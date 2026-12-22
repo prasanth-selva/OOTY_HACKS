@@ -16,7 +16,9 @@ from fireline.intelligence.forecast import (
 from fireline.intelligence.prediction import PROBABILITY_COLUMNS, predict_checkpoint
 
 
-def test_fusion_artifact_is_valid_and_improves_holdout_brier(trained_root: Path) -> None:
+def test_fusion_artifact_is_valid_and_preserves_development_discrimination(
+    trained_root: Path,
+) -> None:
     artifact = load_physics_fusion(trained_root)
     assert artifact is not None
     validate_fusion_artifact(artifact)
@@ -29,13 +31,17 @@ def test_fusion_artifact_is_valid_and_improves_holdout_brier(trained_root: Path)
     assert set(weights) == {"new_30m", "new_60m"}
     for target in ("new_affected_3", "new_affected_6"):
         holdout = artifact["holdout"][target]
-        assert holdout["brier_improvement_vs_baseline_pct"] > 0.0
-        assert (
-            holdout["fused_selected"]["brier_score"]
-            < holdout["reconstruction_baseline"]["brier_score"]
-        )
+        assert holdout["status"] == "previously_inspected_evaluation_not_pristine"
         assert holdout["fused_selected"]["row_count"] == 4096
         assert 0.0 <= holdout["fused_selected"]["brier_score"] <= 1.0
+    for values in artifact["weight_selection"].values():
+        rows = values["brier_by_weight"]
+        baseline = next(row for row in rows if row["weight_on_physics"] == 0.0)
+        selected = next(
+            row for row in rows if row["weight_on_physics"] == values["selected_weight_on_physics"]
+        )
+        assert selected["pr_auc"] >= 0.98 * baseline["pr_auc"]
+        assert selected["roc_auc"] >= 0.98 * baseline["roc_auc"]
 
     metadata = json.loads((trained_root / "models" / "blackout_logistic.metadata.json").read_text())
     assert metadata["authorized_training_scenarios"] == ["CAL01"]
@@ -78,9 +84,17 @@ def test_blind_predictions_obey_contract_and_are_deterministic(trained_root: Pat
     assert (first[burning] <= first[affected] + 1e-12).all()
     assert (first[new_30m] <= first[new_60m] + 1e-12).all()
     assert (first[new_60m] <= 1.0 - first[affected] + 1e-12).all()
-    for name in ("physics_calibrated_new_30m", "physics_calibrated_new_60m"):
-        assert name in first.columns
-        assert first[name].between(0.0, 1.0).all()
+    artifact = load_physics_fusion(trained_root)
+    assert artifact is not None
+    for weight_key, name in (
+        ("new_30m", "physics_calibrated_new_30m"),
+        ("new_60m", "physics_calibrated_new_60m"),
+    ):
+        if artifact["fusion_weights"][weight_key] > 0:
+            assert name in first.columns
+            assert first[name].between(0.0, 1.0).all()
+        else:
+            assert name not in first.columns
 
 
 @pytest.mark.parametrize(("scenario", "cutoff"), [("BLIND01", 66), ("BLIND02", 42)])

@@ -86,6 +86,32 @@ def page(browser):
     context.close()
 
 
+@pytest.fixture()
+def mobile_page(browser):
+    context = browser.new_context(
+        viewport={"width": 390, "height": 844},
+        device_scale_factor=1,
+        is_mobile=True,
+        has_touch=True,
+    )
+    page = context.new_page()
+    issues: dict[str, list[str]] = {"console": [], "pageerror": [], "http": []}
+    page.on(
+        "console",
+        lambda message: issues["console"].append(message.text) if message.type == "error" else None,
+    )
+    page.on("pageerror", lambda exc: issues["pageerror"].append(str(exc)))
+    page.on(
+        "response",
+        lambda response: issues["http"].append(f"{response.status} {response.url}")
+        if response.status >= 400 and "/api/" in response.url
+        else None,
+    )
+    page.issues = issues  # type: ignore[attr-defined]
+    yield page
+    context.close()
+
+
 @pytest.mark.parametrize(("path", "heading"), PAGES)
 def test_page_renders_without_errors(page, path: str, heading: str) -> None:
     page.goto(BASE_URL + path, wait_until="domcontentloaded")
@@ -104,6 +130,25 @@ def test_page_renders_without_errors(page, path: str, heading: str) -> None:
 
     if path in {"/terrain", "/blackout"}:
         expect(page.locator("canvas").first).to_be_visible(timeout=40000)
+
+
+@pytest.mark.parametrize(("path", "heading"), PAGES)
+def test_mobile_page_has_no_global_overflow_or_errors(mobile_page, path: str, heading: str) -> None:
+    mobile_page.goto(BASE_URL + path, wait_until="domcontentloaded")
+    expect(mobile_page.get_by_role("heading", name=heading, exact=False).first).to_be_visible(
+        timeout=40000
+    )
+    expect(mobile_page.get_by_text("Loading", exact=False)).to_have_count(0, timeout=40000)
+    dimensions = mobile_page.evaluate(
+        "() => ({scrollWidth: document.documentElement.scrollWidth, "
+        "clientWidth: document.documentElement.clientWidth})"
+    )
+    assert dimensions["scrollWidth"] <= dimensions["clientWidth"] + 2, (path, dimensions)
+    main_text = mobile_page.locator("main").inner_text()
+    for marker in ERROR_MARKERS:
+        assert marker not in main_text, f"mobile error state '{marker}' on {path}"
+    assert not mobile_page.issues["http"], mobile_page.issues["http"]  # type: ignore[attr-defined]
+    assert not mobile_page.issues["pageerror"], mobile_page.issues["pageerror"]  # type: ignore[attr-defined]
 
 
 def test_mission_control_shows_scenarios_and_metrics(page) -> None:

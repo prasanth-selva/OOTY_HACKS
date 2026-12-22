@@ -12,6 +12,7 @@ from fireline.intelligence.prediction import (
     FEATURES,
     PROBABILITY_COLUMNS,
     PredictionError,
+    build_feature_frame,
     export_blind_predictions,
     project_probabilities,
     train_models,
@@ -55,14 +56,30 @@ def test_training_serialization_and_blind_export_are_reproducible(prepared_root:
     assert metadata["authorized_training_scenarios"] == ["CAL01"]
     assert bundle["authorized_training_scenarios"] == ["CAL01"]
     assert bundle["features"] == list(FEATURES)
-    assert bundle["selected_predictors"] == {
-        "burning_now": "logistic",
-        "affected_now": "logistic",
-        "new_affected_3": "reconstruction_baseline",
-        "new_affected_6": "reconstruction_baseline",
+    assert set(bundle["selected_predictors"]) == {
+        "burning_now",
+        "affected_now",
+        "new_affected_3",
+        "new_affected_6",
     }
-    assert metadata["validation"]["split"]["method"] == "forward_checkpoint_holdout"
-    assert metadata["validation"]["split"]["validation_cutoff"] == 66
+    assert all(
+        predictor
+        in {"logistic", "random_forest", "extra_trees", "hist_gradient_boosting", "xgboost"}
+        for predictor in bundle["selected_predictors"].values()
+    )
+    assert set(bundle["calibrators"]) == set(bundle["selected_predictors"])
+    assert set(bundle["thresholds"]) == set(bundle["selected_predictors"])
+    assert metadata["validation"]["method"].startswith("rolling_origin")
+    assert metadata["validation"]["development_cutoffs"] == [30, 42, 54]
+    assert metadata["validation"]["inspected_evaluation_cutoff"] == 66
+    for target, values in metadata["validation"]["targets"].items():
+        assert values["selected_predictor"] == bundle["selected_predictors"][target]
+        assert values["selected_threshold"] > 0
+        for candidate in values["development"].values():
+            assert {fold["validation_cutoff"] for fold in candidate["folds"]} == {30, 42, 54}
+            assert all(fold["validation_cutoff"] != 66 for fold in candidate["folds"])
+    for model in bundle["models"].values():
+        assert model.named_steps["model"].classes_.tolist() == [0, 1]
 
     first_path = export_blind_predictions(prepared_root, prepared_root / "first.csv")
     second_path = export_blind_predictions(prepared_root, prepared_root / "second.csv")
@@ -71,3 +88,13 @@ def test_training_serialization_and_blind_export_are_reproducible(prepared_root:
     validate_export(frame, expected_rows=40960)
     assert set(frame["scenario_id"]) == {"BLIND01", "BLIND02"}
     assert frame.groupby(["scenario_id", "cutoff_step"]).size().eq(4096).all()
+
+
+def test_spatial_features_encode_propagation_phase_without_truth(prepared_root: Path) -> None:
+    features = build_feature_frame(prepared_root, "CAL01", [18, 54])
+    assert not ({"burning_now", "new_affected_3"} & set(features.columns))
+    ignition = features.loc[features["cell_id"].eq("C2015")]
+    assert ignition["ignition_distance_cells"].eq(0.0).all()
+    cell = features.loc[features["cell_id"].eq("C2016")].sort_values("cutoff_step")
+    assert cell["ignition_distance_cells"].nunique() == 1
+    assert cell["radial_speed_cells_per_step"].iloc[0] > cell["radial_speed_cells_per_step"].iloc[1]

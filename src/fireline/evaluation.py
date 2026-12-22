@@ -135,7 +135,8 @@ def verify_project(project_root: Path, write_report: bool = True) -> dict[str, A
         model_ok = (
             bundle.get("authorized_training_scenarios") == ["CAL01"]
             and metadata.get("authorized_training_scenarios") == ["CAL01"]
-            and metadata.get("validation", {}).get("split", {}).get("validation_cutoff") == 66
+            and metadata.get("validation", {}).get("inspected_evaluation_cutoff") == 66
+            and metadata.get("validation", {}).get("development_cutoffs") == [30, 42, 54]
         )
         model_detail = "Model fingerprint matches metadata and provenance is CAL01-only."
     except (FileNotFoundError, PredictionError, json.JSONDecodeError) as exc:
@@ -154,8 +155,12 @@ def verify_project(project_root: Path, write_report: bool = True) -> dict[str, A
         fusion_detail = f"Fusion weights {artifact['fusion_weights']}; CAL01-only provenance."
         fusion_evidence = {
             "fusion_weights": artifact["fusion_weights"],
-            "holdout_improvement_pct": {
-                target: values["brier_improvement_vs_baseline_pct"]
+            "inspected_checkpoint_66": {
+                target: {
+                    "brier": values["fused_selected"]["brier_score"],
+                    "pr_auc": values["fused_selected"]["pr_auc"],
+                    "roc_auc": values["fused_selected"]["roc_auc"],
+                }
                 for target, values in artifact["holdout"].items()
             },
         }

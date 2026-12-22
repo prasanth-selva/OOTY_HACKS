@@ -29,6 +29,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from fireline.intelligence.blackout import load_reconstruction
+from fireline.intelligence.features import SPATIAL_FEATURES, engineer_spatial_features
 
 TARGETS = ("burning_now", "affected_now", "new_affected_3", "new_affected_6")
 PROBABILITY_COLUMNS = (
@@ -37,7 +38,7 @@ PROBABILITY_COLUMNS = (
     "probability_new_affected_30m",
     "probability_new_affected_60m",
 )
-NUMERIC_FEATURES = (
+BASE_NUMERIC_FEATURES = (
     "cutoff_step",
     "x_m",
     "y_m",
@@ -67,6 +68,7 @@ NUMERIC_FEATURES = (
     "temperature_c",
     "humidity_fraction",
 )
+NUMERIC_FEATURES = BASE_NUMERIC_FEATURES + SPATIAL_FEATURES
 CATEGORICAL_FEATURES = ("land_cover",)
 FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES
 RANDOM_SEED = 2026
@@ -94,7 +96,22 @@ def _sha256(path: Path) -> str:
 
 
 def build_feature_frame(project_root: Path, scenario_id: str, cutoffs: list[int]) -> pd.DataFrame:
-    frames = [load_reconstruction(project_root, scenario_id, cutoff) for cutoff in cutoffs]
+    root = Path(project_root).resolve()
+    catalog = pd.read_parquet(root / "datasets" / "processed" / "scenario_catalog.parquet")
+    scenario = catalog.loc[catalog["scenario_id"].eq(scenario_id)]
+    if len(scenario) != 1:
+        raise PredictionError(f"scenario catalog has no unique row for {scenario_id!r}")
+    ignition_cell = str(scenario.iloc[0]["initial_ignition_cell"])
+    ignition_index = int(ignition_cell.removeprefix("C"))
+    initial_step = int(scenario.iloc[0]["initial_step"])
+    frames = [
+        engineer_spatial_features(
+            load_reconstruction(root, scenario_id, cutoff),
+            ignition_cell_index=ignition_index,
+            initial_step=initial_step,
+        )
+        for cutoff in cutoffs
+    ]
     result = pd.concat(frames, ignore_index=True)
     missing = sorted(set(FEATURES) - set(result.columns))
     if missing:
@@ -201,75 +218,179 @@ def train_models(project_root: Path) -> TrainingResult:
     features = build_feature_frame(root, "CAL01", cutoffs)
     labelled = _attach_truth(features, truth)
     validation_cutoff = cutoffs[-1]
-    train = labelled.loc[labelled["cutoff_step"].lt(validation_cutoff)]
-    validation = labelled.loc[labelled["cutoff_step"].eq(validation_cutoff)]
-    if train.empty or validation.empty:
-        raise PredictionError("forward checkpoint split is empty")
+    from fireline.intelligence.model_research import evaluate_target, probability_metrics
 
-    evaluation: dict[str, Any] = {
-        "split": {
-            "method": "forward_checkpoint_holdout",
-            "training_cutoffs": cutoffs[:-1],
-            "validation_cutoff": validation_cutoff,
-            "training_rows": len(train),
-            "validation_rows": len(validation),
-        },
-        "targets": {},
-    }
+    research: dict[str, dict[str, Any]] = {}
     final_models: dict[str, Pipeline] = {}
+    calibrators: dict[str, Any] = {}
+    thresholds: dict[str, float] = {}
     selected_predictors: dict[str, str] = {}
     feature_importance: dict[str, list[dict[str, Any]]] = {}
+    evaluation_targets: dict[str, Any] = {}
     for target in TARGETS:
-        validation_model = _pipeline().fit(train[list(FEATURES)], train[target])
-        probabilities = validation_model.predict_proba(validation[list(FEATURES)])[:, 1]
-        baseline_column = {
-            "burning_now": "active_probability",
-            "affected_now": "affected_probability",
-            "new_affected_3": "active_probability",
-            "new_affected_6": "affected_probability",
-        }[target]
-        baseline = validation[baseline_column].to_numpy(dtype=float)
-        logistic_metrics = _metrics(validation[target], probabilities)
-        baseline_metrics = _metrics(validation[target], baseline)
-        selected = (
-            "logistic"
-            if logistic_metrics["brier_score"] <= baseline_metrics["brier_score"]
-            else "reconstruction_baseline"
+        result = evaluate_target(
+            labelled,
+            target,
+            FEATURES,
+            NUMERIC_FEATURES,
+            CATEGORICAL_FEATURES,
         )
-        selected_predictors[target] = selected
-        evaluation["targets"][target] = {
-            "logistic": logistic_metrics,
-            "reconstruction_baseline": baseline_metrics,
-            "selected_predictor": selected,
-            "selection_metric": "brier_score",
-        }
-        final = _pipeline().fit(labelled[list(FEATURES)], labelled[target])
-        final_models[target] = final
-        names = final.named_steps["features"].get_feature_names_out()
-        coefficients = final.named_steps["model"].coef_[0]
-        order = np.argsort(np.abs(coefficients))[::-1][:15]
+        research[target] = result
+        model = result["deployment_model"]
+        final_models[target] = model
+        calibrators[target] = result["deployment_calibrator"]
+        thresholds[target] = float(result["selected_threshold"])
+        selected_predictors[target] = str(result["selected_model"])
+        names = model.named_steps["features"].get_feature_names_out()
+        estimator = model.named_steps["model"]
+        if hasattr(estimator, "coef_"):
+            importance_values = np.abs(np.asarray(estimator.coef_[0], dtype=float))
+            importance_name = "absolute_coefficient"
+        else:
+            importance_values = np.asarray(estimator.feature_importances_, dtype=float)
+            importance_name = "feature_importance"
+        order = np.argsort(importance_values)[::-1][:20]
         feature_importance[target] = [
-            {"feature": str(names[index]), "coefficient": float(coefficients[index])}
+            {
+                "feature": str(names[index]),
+                importance_name: float(importance_values[index]),
+            }
             for index in order
         ]
+        evaluation_targets[target] = {
+            "selected_predictor": result["selected_model"],
+            "selected_threshold": result["selected_threshold"],
+            "selection_rule": result["selection_rule"],
+            "development": result["development"],
+            "candidate_runtime_seconds": result["candidate_runtime_seconds"],
+            "inspected_checkpoint_66": result["inspected_checkpoint_66"],
+        }
 
-    # Physics-ML fusion: calibrate the physics ensemble on CAL01 and select fusion weights.
-    from fireline.intelligence.forecast import calibrate_physics_fusion, validate_fusion_artifact
+    # Select physics fusion only on the development cutoff, using the selected ML model as the
+    # baseline. A zero weight is a valid, explicit outcome when physics adds no Brier skill.
+    from fireline.intelligence.forecast import (
+        FUSION_WEIGHT_GRID,
+        PhysicsForecastConfig,
+        apply_recalibrator,
+        calibrate_physics_fusion,
+        physics_forecast_for_checkpoint,
+        validate_fusion_artifact,
+    )
 
-    fusion_artifact = calibrate_physics_fusion(root)
+    fusion_artifact = calibrate_physics_fusion(root, write_artifact=False)
+    development_cutoff = int(fusion_artifact["validation_cutoff"])
+    physics_development = physics_forecast_for_checkpoint(
+        root,
+        "CAL01",
+        development_cutoff,
+        config=PhysicsForecastConfig(**fusion_artifact["physics_config"]),
+    )
+    physics_inspected = physics_forecast_for_checkpoint(
+        root,
+        "CAL01",
+        validation_cutoff,
+        config=PhysicsForecastConfig(**fusion_artifact["physics_config"]),
+    )
+    fusion_artifact["weight_selection"] = {}
+    fusion_artifact["holdout"] = {}
+    for key, target, physics_key in (
+        ("new_30m", "new_affected_3", "new_30m"),
+        ("new_60m", "new_affected_6", "new_60m"),
+    ):
+        result = research[target]
+        fold_ids = np.asarray(result["development_fold_ids"], dtype=int)
+        fold_mask = fold_ids == development_cutoff
+        ml_development = np.asarray(result["development_crossfit_probabilities"], dtype=float)[
+            fold_mask
+        ]
+        labels_development = np.asarray(result["development_labels"], dtype=int)[fold_mask]
+        physics_probability = apply_recalibrator(
+            physics_development[physics_key],
+            fusion_artifact["calibrator_selection"][key],
+        )
+        ml_development_metrics = probability_metrics(
+            labels_development,
+            ml_development,
+            thresholds[target],
+        )
+        ml_pr_auc = float(ml_development_metrics["pr_auc"])
+        ml_roc_auc = float(ml_development_metrics["roc_auc"])
+        rows = []
+        for weight in FUSION_WEIGHT_GRID:
+            fused = weight * physics_probability + (1.0 - weight) * ml_development
+            fused_metrics = probability_metrics(
+                labels_development,
+                fused,
+                thresholds[target],
+            )
+            rows.append(
+                {
+                    "weight_on_physics": float(weight),
+                    "brier_score": fused_metrics["brier_score"],
+                    "pr_auc": fused_metrics["pr_auc"],
+                    "roc_auc": fused_metrics["roc_auc"],
+                }
+            )
+        admissible_rows = [
+            row
+            for row in rows
+            if float(row["pr_auc"]) >= 0.98 * ml_pr_auc
+            and float(row["roc_auc"]) >= 0.98 * ml_roc_auc
+        ]
+        selected_row = min(admissible_rows, key=lambda item: item["brier_score"])
+        selected_weight = float(selected_row["weight_on_physics"])
+        fusion_artifact["fusion_weights"][key] = selected_weight
+        fusion_artifact["weight_selection"][key] = {
+            "protocol": "selected model versus calibrated physics on development cutoff 54",
+            "constraint": "retain >=98% of ML PR-AUC and ROC-AUC",
+            "validation_cutoff": development_cutoff,
+            "brier_by_weight": rows,
+            "selected_weight_on_physics": selected_weight,
+        }
+        ml_inspected = np.asarray(result["inspected_probabilities"], dtype=float)
+        labels_inspected = np.asarray(result["inspected_labels"], dtype=int)
+        physics_probability_inspected = apply_recalibrator(
+            physics_inspected[physics_key], fusion_artifact["calibrators"][key]
+        )
+        fused_inspected = (
+            selected_weight * physics_probability_inspected + (1.0 - selected_weight) * ml_inspected
+        )
+        inspected_climate = np.full(len(labels_inspected), float(labelled[target].mean()))
+        fusion_artifact["holdout"][target] = {
+            "status": "previously_inspected_evaluation_not_pristine",
+            "holdout_cutoff": validation_cutoff,
+            "fusion_weight_on_physics": selected_weight,
+            "ml_selected": probability_metrics(
+                labels_inspected, ml_inspected, thresholds[target], inspected_climate
+            ),
+            "physics_calibrated": probability_metrics(
+                labels_inspected,
+                physics_probability_inspected,
+                thresholds[target],
+                inspected_climate,
+            ),
+            "fused_selected": probability_metrics(
+                labels_inspected, fused_inspected, thresholds[target], inspected_climate
+            ),
+        }
     validate_fusion_artifact(fusion_artifact)
+    model_dir = root / "models"
+    model_dir.mkdir(parents=True, exist_ok=True)
+    (model_dir / "physics_fusion.json").write_text(
+        json.dumps(fusion_artifact, indent=2, sort_keys=True) + "\n"
+    )
 
     inventory = root / "datasets" / "metadata" / "generated" / "dataset_inventory.json"
     archive_fingerprint = json.loads(inventory.read_text())["archive_sha256"]
-    model_dir = root / "models"
     evaluation_dir = root / "evaluation"
-    model_dir.mkdir(parents=True, exist_ok=True)
     evaluation_dir.mkdir(parents=True, exist_ok=True)
     model_path = model_dir / "blackout_logistic.joblib"
     metadata_path = model_dir / "blackout_logistic.metadata.json"
     evaluation_path = evaluation_dir / "model_evaluation.json"
     bundle = {
         "models": final_models,
+        "calibrators": calibrators,
+        "thresholds": thresholds,
         "features": list(FEATURES),
         "targets": list(TARGETS),
         "random_seed": RANDOM_SEED,
@@ -280,15 +401,21 @@ def train_models(project_root: Path) -> TrainingResult:
     }
     joblib.dump(bundle, model_path, compress=3)
     metadata = {
-        "model_version": "blackout-logistic-v1",
-        "model_type": "validation_selected_logistic_or_reconstruction_baseline",
+        "model_version": "blackout-rolling-origin-v2",
+        "model_type": "rolling_origin_selected_calibrated_ensemble",
         "authorized_training_scenarios": ["CAL01"],
         "selected_predictors": selected_predictors,
+        "selected_thresholds": thresholds,
         "feature_schema": list(FEATURES),
         "random_seed": RANDOM_SEED,
         "dataset_archive_sha256": archive_fingerprint,
         "model_sha256": _sha256(model_path),
-        "validation": evaluation,
+        "validation": {
+            "method": "rolling_origin_development_with_previously_inspected_checkpoint_66",
+            "development_cutoffs": [30, 42, 54],
+            "inspected_evaluation_cutoff": 66,
+            "targets": evaluation_targets,
+        },
         "physics_fusion": {
             "artifact_version": fusion_artifact["artifact_version"],
             "fusion_weights": fusion_artifact["fusion_weights"],
@@ -307,19 +434,37 @@ def train_models(project_root: Path) -> TrainingResult:
     }
     metadata_path.write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n")
     evaluation_output = {
-        **evaluation,
+        "protocol": {
+            "method": "rolling_origin",
+            "development_cutoffs": [30, 42, 54],
+            "inspected_evaluation_cutoff": 66,
+            "checkpoint_66_status": "previously_inspected_not_independent",
+        },
+        "targets": evaluation_targets,
         "physics_fusion": {
             "fusion_weights": fusion_artifact["fusion_weights"],
             "weight_selection": fusion_artifact["weight_selection"],
             "holdout": fusion_artifact["holdout"],
             "protocol": {
                 "calibrator_selection_cutoffs": [18, 30, 42],
-                "weight_validation_cutoff": fusion_artifact["validation_cutoff"],
+                "weight_validation_cutoff": development_cutoff,
                 "calibrator_fit_cutoffs": fusion_artifact["training_cutoffs"],
                 "holdout_cutoff": fusion_artifact["holdout_cutoff"],
             },
         },
     }
+    baseline_manifest = root / "evaluation" / "baselines" / "pre_optimization_manifest.json"
+    if baseline_manifest.is_file():
+        baseline_metrics = json.loads(baseline_manifest.read_text()).get("model_metrics", {})
+        evaluation_output["baseline_checkpoint_66"] = baseline_metrics
+        evaluation_output["before_after_checkpoint_66"] = {
+            target: {
+                "before": baseline_metrics.get(target),
+                "after": evaluation_targets[target]["inspected_checkpoint_66"],
+                "status": "checkpoint 66 previously inspected; comparison is regression evidence",
+            }
+            for target in TARGETS
+        }
     evaluation_path.write_text(json.dumps(evaluation_output, indent=2, sort_keys=True) + "\n")
     return TrainingResult(
         str(model_path),
@@ -378,6 +523,16 @@ def load_trusted_bundle(project_root: Path) -> tuple[dict[str, Any], dict[str, A
     return bundle, metadata
 
 
+def _bundle_probability(bundle: dict[str, Any], target: str, features: pd.DataFrame) -> np.ndarray:
+    """Apply the persisted model and monotone calibration for one target."""
+    model = bundle["models"][target]
+    raw = model.predict_proba(features[list(bundle["features"])])[:, 1]
+    calibrator = bundle.get("calibrators", {}).get(target)
+    if calibrator is not None:
+        raw = calibrator.predict(raw)
+    return np.clip(np.asarray(raw, dtype=float), 0.0, 1.0)
+
+
 def predict_checkpoint(project_root: Path, scenario_id: str, cutoff_step: int) -> pd.DataFrame:
     """Predict the four official probability targets for one checkpoint.
 
@@ -387,19 +542,9 @@ def predict_checkpoint(project_root: Path, scenario_id: str, cutoff_step: int) -
     root = Path(project_root).resolve()
     bundle, _ = load_trusted_bundle(root)
     features = build_feature_frame(root, scenario_id, [cutoff_step])
-    baseline_columns = {
-        "burning_now": "active_probability",
-        "affected_now": "affected_probability",
-        "new_affected_3": "active_probability",
-        "new_affected_6": "affected_probability",
-    }
     columns = []
     for target in TARGETS:
-        if bundle["selected_predictors"][target] == "logistic":
-            values = bundle["models"][target].predict_proba(features[list(FEATURES)])[:, 1]
-        else:
-            values = features[baseline_columns[target]].to_numpy(dtype=float)
-        columns.append(values)
+        columns.append(_bundle_probability(bundle, target, features))
     raw = np.column_stack(columns)
     fusion_weights = bundle.get("fusion_weights") or {}
     fusion_layers: dict[str, list[float]] = {}
@@ -471,19 +616,9 @@ def export_blind_predictions(project_root: Path, output: Path | None = None) -> 
             .tolist()
         )
         features = build_feature_frame(root, scenario, cutoffs)
-        baseline_columns = {
-            "burning_now": "active_probability",
-            "affected_now": "affected_probability",
-            "new_affected_3": "active_probability",
-            "new_affected_6": "affected_probability",
-        }
         columns = []
         for target in TARGETS:
-            if bundle["selected_predictors"][target] == "logistic":
-                values = bundle["models"][target].predict_proba(features[list(FEATURES)])[:, 1]
-            else:
-                values = features[baseline_columns[target]].to_numpy(dtype=float)
-            columns.append(values)
+            columns.append(_bundle_probability(bundle, target, features))
         raw = np.column_stack(columns)
         fusion_weights = bundle.get("fusion_weights") or {}
         if (

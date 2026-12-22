@@ -1,94 +1,89 @@
 # Predictive Intelligence Methodology
 
-## Scope and integrity boundary
+## Integrity boundary
 
-The predictive layer is a synthetic-benchmark model, not a claim of real-world wildfire accuracy.
-Only the supplied `CAL01` labels are used for fitting or selection. `BLIND01` and `BLIND02` are
-loaded only after the final models have been fitted, for inference. Every checkpoint feature frame
-is reconstructed after filtering both thermal and weather packets to `available_step <= T` and
-`event_step <= T`.
+Only CAL01 labels are authorized for development. BLIND01 and BLIND02 are inference-only. Every
+checkpoint feature is built after applying both `available_step <= T` and `event_step <= T`.
+Checkpoint 66 was inspected during the first implementation, so it is now reported as regression
+evidence rather than a pristine holdout.
 
-## Features
+## Feature system
 
-The model combines normalized terrain, land cover, sensor reconstruction, observation age,
-source agreement, reliability, coverage, uncertainty, neighboring observation density, and
-availability-safe weather summaries. Wind direction is represented by sine and cosine rather than
-as a linear degree value. Numeric missing values are median-imputed inside the fitted pipeline;
-land cover is one-hot encoded with unknown-category handling.
+The deployed schema combines terrain, land cover, reliability-weighted thermal reconstruction,
+observation age, source disagreement, coverage, uncertainty, weather, and circular wind encoding
+with a leakage-safe spatial propagation layer:
 
-## Validation and model selection
+- distance/direction from the catalogued ignition cell;
+- radial speed and front-phase residuals;
+- active and affected density at radii 1, 2, and 4;
+- distance to active and cumulative evidence;
+- wind-aligned and cross-wind neighboring activity;
+- elevation gradients and outward slope;
+- fuel continuity, moisture neighborhoods, and outward moisture gradient.
 
-Random row splitting would leak spatial and temporal correlations. The implemented evaluation is
-a forward checkpoint holdout: CAL01 checkpoints 18, 30, 42 and 54 train the validation model, and
-checkpoint 66 is held out. Logistic regression is compared to the evidence-derived reconstruction
-baseline using the same rows. Selection uses Brier score because the required outputs are
-probabilities. Logistic regression is selected for active and cumulative state. The reconstruction
-baseline is narrowly selected for both new-spread horizons; the logistic models are still persisted
-for auditability. Logistic models are refitted on all five CAL01 checkpoints only after selection.
+The feature function accepts no labels and is used unchanged for CAL01 and blind inference.
+Numeric missing values are imputed inside each fitted pipeline; land cover is one-hot encoded.
 
-No class weights or resampling are used because either would change the probability prior without
-an independent calibration set. Results show that thresholded recall is weak for three imbalanced
-targets even where Brier score improves; this limitation is retained rather than hidden.
+## Rolling-origin development
 
-After validation and selection on checkpoints 18–54, the final logistic models are refitted on all
-five CAL01 checkpoints (including 66) for deployment. Holdout metrics in the tables are from the
-validation models that never saw checkpoint 66. The physics-fusion calibrators, by contrast, are
-fitted only on checkpoints 18–54 and never refit on 66.
+Random cell splitting is prohibited. Fixed development folds are:
 
-## Actual checkpoint-66 validation
+| Training checkpoints | Validation checkpoint |
+|---|---:|
+| 18 | 30 |
+| 18, 30 | 42 |
+| 18, 30, 42 | 54 |
 
-| Target | Selected predictor | Brier | Log loss | PR-AUC | ROC-AUC | Precision | Recall | F1 |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| Active burning | Logistic | 0.09617 | 0.35239 | 0.08229 | 0.43143 | 0.00000 | 0.00000 | 0.00000 |
-| Cumulative affected | Logistic | 0.12030 | 0.38469 | 0.95054 | 0.90092 | 0.91033 | 0.84829 | 0.87821 |
-| New affected, 30 min | Reconstruction baseline | 0.06589 | 0.57086 | 0.04431 | 0.39021 | 0.00000 | 0.00000 | 0.00000 |
-| New affected, 60 min | Reconstruction baseline | 0.10621 | 0.70828 | 0.07370 | 0.38351 | 0.00000 | 0.00000 | 0.00000 |
+Candidates are logistic regression, Random Forest, Extra Trees, HistGradientBoosting, and XGBoost
+CPU with two workers. Each candidate receives the same features and folds. Monotone isotonic
+calibration is cross-fitted by leaving out one validation checkpoint at a time; it cannot reverse
+rankings. Final calibration is fitted to all rolling out-of-fold predictions.
 
-The machine-readable report at `evaluation/model_evaluation.json` also includes ECE, confusion
-matrices, positive counts, reconstruction-baseline metrics and the exact temporal split. Model
-metadata records the feature schema, archive fingerprint, seed, feature coefficients and model
-fingerprint.
+Weak targets select the highest rolling PR-AUC among candidates with non-negative Brier skill and
+ROC-AUC >= 0.5. Cumulative state selects minimum rolling calibrated Brier among admissible models.
+Operating thresholds maximize F1 only on rolling development predictions. Official CSV outputs
+remain probabilities; thresholds are UI/decision evidence only.
 
-## Physics–ML fusion for new-spread targets
+Checkpoint 66 is then evaluated once with a model trained through checkpoint 54. After recording
+those metrics, the deployment estimator is fitted to all CAL01 checkpoints. The deployment
+calibrator may use the checkpoint-66 rolling prediction, but that result is never presented as an
+independent evaluation.
 
-`forecast.py` produces Monte Carlo physics probabilities for `new_30m` and `new_60m` from the
-reconstructed state at each CAL01 checkpoint (24 members, horizon 6 steps, seed 777, spread bias
-0.0). Protocol:
+## Selected models and measured evidence
 
-1. Fit a two-parameter logistic recalibrator on `logit(physics probability)` using checkpoints
-   18, 30, 42; select the calibrator on checkpoint 54.
-2. Select a fusion weight on the physics probability from a fixed grid on checkpoint 54
-   (weight 0.0 = reconstruction baseline, 1.0 = calibrated physics). Selected weight is **1.0**
-   for both horizons.
-3. Refit the calibrator on checkpoints 18, 30, 42, 54.
-4. Evaluate on checkpoint 66 (never used for fitting or selection).
+Extra Trees is selected for all targets. Checkpoint-66 results are explicitly previously inspected:
 
-Deployed fusion results at holdout checkpoint 66:
+| Target | Brier | PR-AUC | ROC-AUC | Precision | Recall | F1 | Threshold |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Active | 0.0830 | 0.1905 | 0.7414 | 0.186 | 0.661 | 0.291 | 0.190 |
+| Cumulative | 0.0610 | 0.9853 | 0.9692 | 0.951 | 0.934 | 0.943 | 0.508 |
+| New 30m | 0.0554 | 0.0858 | 0.6450 | 0.079 | 0.806 | 0.144 | 0.069 |
+| New 60m | 0.0824 | 0.2345 | 0.7999 | 0.209 | 0.895 | 0.338 | 0.182 |
 
-| Target | Reconstruction baseline Brier | Fused Brier | Brier improvement | Fused PR-AUC | Fused ROC-AUC | Fused F1 @ 0.5 | Fused ECE | Positives |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `new_affected_3` | 0.06589 | 0.05657 | +14.14% | 0.0455 | 0.3853 | 0.000 | 0.0177 | 242 / 4,096 |
-| `new_affected_6` | 0.10621 | 0.09270 | +12.72% | 0.0723 | 0.3503 | 0.000 | 0.0463 | 409 / 4,096 |
+Full candidate/fold metrics, Brier skill, calibration curves, precision-recall curves, confusion
+matrices, thresholds, and runtimes are in `evaluation/model_evaluation.json` and
+`experiments/scientific_optimization/ledger.json`.
 
-Raw physics frequencies before recalibration were severely overconfident (Brier 0.135 for 30 min
-and 0.358 for 60 min). Recalibration fixes the probability scale (Brier and ECE improve), but the
-ranking is still worse than random (ROC-AUC 0.35–0.39) and no cell crosses the 0.5 threshold.
-The deployed export therefore uses fused probabilities for new spread, while active/affected keep
-the validation-selected predictors (`burning_now` and `affected_now` = logistic). This is reported
-as a **partially successful calibration experiment with weak discrimination**, not as an accuracy
-win.
+## Physics fusion
 
-Inference loads only the fixed local artifact created by `fireline train`, after verifying its
-SHA-256 against the adjacent metadata. Uploaded or caller-supplied serialized models are not
-accepted.
+The original fusion selected weight 1.0 for calibrated physics using Brier alone, which removed ML
+ranking skill. Fusion selection now compares calibrated physics with the selected ML probability at
+development checkpoint 54. A candidate weight must retain at least 98% of ML PR-AUC and ROC-AUC;
+among admissible weights, minimum Brier wins. The resulting physics weight is **0.0** for both
+horizons. This is an evidence-based disabled component, not a hidden failure. Physics remains in
+the simulator and containment risk provider.
+
+## Artifact controls
+
+The Joblib model is loaded only from the fixed local path after SHA-256 verification against
+metadata. The bundle records feature schema, candidate selection, thresholds, monotone
+calibrators, random seed, authorized scenarios, and archive fingerprint. Uploaded serialized
+models are never accepted.
 
 ## Limitations
 
-- New-spread physics fusion improves Brier score and calibration but not discrimination; F1 at
-  0.5 is zero and ROC-AUC is below 0.5. `burning_now` logistic also has no thresholded positives.
-- One labelled scenario cannot establish event-level generalization.
-- The last checkpoint differs materially in fire extent; temporal extrapolation is difficult.
-- The 0.5 threshold is reported consistently but is not optimized on the held-out checkpoint.
-- Model artifacts are versioned as `blackout-logistic-v1`; metadata now includes a
-  `selected_predictors` mapping alongside the fusion summary.
-- The official portal schema is unavailable, so the blind CSV schema is explicitly provisional.
+- One labelled scenario cannot establish fire-event generalization.
+- Checkpoint 66 is not independent after prior inspection.
+- Rare-target precision remains modest despite useful discrimination and recall.
+- The portal schema remains provisional.
+- Results apply only to this synthetic benchmark, not operational wildfire prediction.

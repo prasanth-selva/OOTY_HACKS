@@ -66,6 +66,10 @@ export function PredictiveIntelligence() {
   const blackout = useApi(() => api.blackout(scenarioId, cutoffStep), [scenarioId, cutoffStep]);
   const forecast = useApi(() => api.forecast(scenarioId, cutoffStep), [scenarioId, cutoffStep]);
   const evaluation = useApi(() => api.evaluationCenter(), []);
+  const evalTargets = useMemo(
+    () => evaluation.data?.model_validation.targets ?? {},
+    [evaluation.data],
+  );
 
   const target = TARGETS.find((item) => item.id === targetId) ?? TARGETS[3];
   const showPhysicsOption = showPhysics && !!(forecast.data?.cells.physics_calibrated_new_30m && targetId.startsWith('new'));
@@ -104,6 +108,8 @@ export function PredictiveIntelligence() {
     const base = baseChartOption();
     const entries = forecast.data?.model.feature_importance?.[targetId] ?? [];
     const top = entries.slice(0, 12).reverse();
+    const importanceValue = (entry: (typeof top)[number]) =>
+      entry.feature_importance ?? entry.absolute_coefficient ?? entry.coefficient ?? 0;
     return {
       ...base,
       grid: { left: 150, right: 24, top: 12, bottom: 24 },
@@ -114,8 +120,8 @@ export function PredictiveIntelligence() {
         {
           type: 'bar',
           data: top.map((entry) => ({
-            value: entry.coefficient,
-            itemStyle: { color: entry.coefficient >= 0 ? CHART_COLORS.ember : CHART_COLORS.cyan },
+            value: importanceValue(entry),
+            itemStyle: { color: CHART_COLORS.ember },
           })),
           barWidth: 10,
         },
@@ -143,7 +149,7 @@ export function PredictiveIntelligence() {
     const base = baseChartOption();
     const holdout = forecast.data?.model.fusion_holdout ?? {};
     const labels = ['30 min', '60 min'];
-    const baseline = [holdout.new_affected_3?.brier_baseline ?? 0, holdout.new_affected_6?.brier_baseline ?? 0];
+    const baseline = [holdout.new_affected_3?.brier_ml ?? 0, holdout.new_affected_6?.brier_ml ?? 0];
     const physics = [holdout.new_affected_3?.brier_physics_calibrated ?? 0, holdout.new_affected_6?.brier_physics_calibrated ?? 0];
     const fused = [holdout.new_affected_3?.brier_fused ?? 0, holdout.new_affected_6?.brier_fused ?? 0];
     return {
@@ -151,12 +157,43 @@ export function PredictiveIntelligence() {
       xAxis: { type: 'category', data: labels, axisLabel: { color: CHART_COLORS.text }, axisLine: { lineStyle: { color: CHART_COLORS.grid } } },
       yAxis: { type: 'value', axisLabel: { color: CHART_COLORS.text }, splitLine: { lineStyle: { color: CHART_COLORS.grid, type: 'dashed' } } },
       series: [
-        { name: 'Reconstruction baseline', type: 'bar', data: baseline, itemStyle: { color: CHART_COLORS.slate }, barWidth: 14 },
+        { name: 'Selected ML', type: 'bar', data: baseline, itemStyle: { color: CHART_COLORS.slate }, barWidth: 14 },
         { name: 'Calibrated physics', type: 'bar', data: physics, itemStyle: { color: CHART_COLORS.ember }, barWidth: 14 },
         { name: 'Fused (selected)', type: 'bar', data: fused, itemStyle: { color: CHART_COLORS.cyan }, barWidth: 14 },
       ],
     };
   }, [forecast.data]);
+
+  const calibrationOption = useMemo<EChartsOption>(() => {
+    const base = baseChartOption();
+    const metrics = evalTargets[targetId]?.inspected_checkpoint_66 as
+      | { calibration_curve?: { mean_predicted_probability: number; observed_frequency: number }[] }
+      | undefined;
+    const points = metrics?.calibration_curve ?? [];
+    return {
+      ...base,
+      xAxis: { type: 'value', min: 0, max: 1, name: 'Predicted', axisLabel: { color: CHART_COLORS.text }, splitLine: { lineStyle: { color: CHART_COLORS.grid } } },
+      yAxis: { type: 'value', min: 0, max: 1, name: 'Observed', axisLabel: { color: CHART_COLORS.text }, splitLine: { lineStyle: { color: CHART_COLORS.grid } } },
+      series: [
+        { name: 'Ideal', type: 'line', data: [[0, 0], [1, 1]], showSymbol: false, lineStyle: { color: CHART_COLORS.slate, type: 'dashed' } },
+        { name: 'Model', type: 'line', data: points.map((point) => [point.mean_predicted_probability, point.observed_frequency]), symbolSize: 6, lineStyle: { color: CHART_COLORS.cyan } },
+      ],
+    };
+  }, [evalTargets, targetId]);
+
+  const precisionRecallOption = useMemo<EChartsOption>(() => {
+    const base = baseChartOption();
+    const metrics = evalTargets[targetId]?.inspected_checkpoint_66 as
+      | { precision_recall_curve?: { precision: number; recall: number }[] }
+      | undefined;
+    const points = metrics?.precision_recall_curve ?? [];
+    return {
+      ...base,
+      xAxis: { type: 'value', min: 0, max: 1, name: 'Recall', axisLabel: { color: CHART_COLORS.text }, splitLine: { lineStyle: { color: CHART_COLORS.grid } } },
+      yAxis: { type: 'value', min: 0, max: 1, name: 'Precision', axisLabel: { color: CHART_COLORS.text }, splitLine: { lineStyle: { color: CHART_COLORS.grid } } },
+      series: [{ name: 'PR curve', type: 'line', data: points.map((point) => [point.recall, point.precision]), showSymbol: false, lineStyle: { color: CHART_COLORS.amber } }],
+    };
+  }, [evalTargets, targetId]);
 
   const rows = useMemo<InspectorRow[]>(() => {
     if (selected === null || !forecast.data || !terrain.data) return [];
@@ -196,7 +233,6 @@ export function PredictiveIntelligence() {
   const data = forecast.data;
   if (!data) return null;
   const summary = data.summary;
-  const evalTargets = evaluation.data?.model_validation.targets ?? {};
   const targetKey = targetId;
 
   return (
@@ -336,11 +372,11 @@ export function PredictiveIntelligence() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Feature importance" subtitle={`Top standardised coefficients · ${target.label}`} icon={<BarChart3 className="h-4 w-4" />}>
+        <Card title="Feature importance" subtitle={`Persisted selected model · ${target.label}`} icon={<BarChart3 className="h-4 w-4" />}>
           <div className="p-4">
             <EChart option={importanceOption} height={300} />
             <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
-              Positive coefficients (ember) raise predicted probability; negative coefficients (cyan) lower it. Values are from the persisted final logistic models.
+              Importance is model-specific: absolute standardised coefficients for logistic models and impurity importance for tree ensembles.
             </p>
           </div>
         </Card>
@@ -354,7 +390,7 @@ export function PredictiveIntelligence() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Card
           title="New-spread calibration"
-          subtitle="CAL01 held-out checkpoint 66 · lower Brier score is better"
+          subtitle="CAL01 checkpoint 66 · previously inspected regression evidence"
           icon={<Gauge className="h-4 w-4" />}
           action={<Badge tone="forest">Physics fusion validated</Badge>}
         >
@@ -366,8 +402,7 @@ export function PredictiveIntelligence() {
                   <div className="kpi-label">{name.replace('_', ' ')}</div>
                   <div className="mono mt-1 text-slate-200">Brier {metrics.brier_fused.toFixed(4)}</div>
                   <div className="mt-0.5 text-forest-soft">
-                    {metrics.improvement_pct >= 0 ? '−' : '+'}
-                    {Math.abs(metrics.improvement_pct).toFixed(1)}% vs reconstruction baseline
+                    Physics weight {(metrics.physics_weight * 100).toFixed(0)}% · PR-AUC {metrics.pr_auc_fused.toFixed(3)}
                   </div>
                 </div>
               ))}
@@ -375,7 +410,7 @@ export function PredictiveIntelligence() {
           </div>
         </Card>
 
-        <Card title="Validation metrics" subtitle="Forward checkpoint holdout at cutoff 66" icon={<Gauge className="h-4 w-4" />}>
+        <Card title="Validation metrics" subtitle="Rolling-origin selection · checkpoint 66 previously inspected" icon={<Gauge className="h-4 w-4" />}>
           <div className="overflow-x-auto p-4">
             <table className="w-full text-left text-xs">
               <thead>
@@ -391,7 +426,7 @@ export function PredictiveIntelligence() {
               </thead>
               <tbody className="mono">
                 {Object.entries(evalTargets).map(([name, values]) => {
-                  const selected = values.selected_predictor === 'logistic' ? values.logistic : values.reconstruction_baseline;
+                  const selected = values.inspected_checkpoint_66;
                   return (
                     <tr key={name} className="border-b border-ink-800">
                       <td className="py-2 pr-3 font-sans text-slate-300">{name}</td>
@@ -407,9 +442,18 @@ export function PredictiveIntelligence() {
               </tbody>
             </table>
             <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
-              Fused new-spread Brier scores are reported in the calibration card. Thresholded precision and recall are weak for rare new-spread targets; Brier score is the selection metric. Target shown above: {targetKey}.
+              Operating thresholds were selected only from rolling development folds. Checkpoint 66 is regression evidence, not an independent generalisation claim. Target shown above: {targetKey}.
             </p>
           </div>
+        </Card>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card title="Calibration curve" subtitle="Checkpoint 66 · previously inspected" icon={<Gauge className="h-4 w-4" />}>
+          <div className="p-4"><EChart option={calibrationOption} height={280} /></div>
+        </Card>
+        <Card title="Precision–recall curve" subtitle={`Selected threshold · ${target.label}`} icon={<BarChart3 className="h-4 w-4" />}>
+          <div className="p-4"><EChart option={precisionRecallOption} height={280} /></div>
         </Card>
       </div>
     </div>

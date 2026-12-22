@@ -18,6 +18,14 @@ step() {
   fi
 }
 
+run_pnpm() {
+  if command -v pnpm >/dev/null 2>&1; then
+    (cd frontend && pnpm "$@")
+  else
+    (cd frontend && npx --yes pnpm@10.28.2 "$@")
+  fi
+}
+
 step "ruff check" .venv/bin/ruff check src backend tests scripts
 step "ruff format check" .venv/bin/ruff format --check src backend tests
 step "pytest" "$PYTHON" -m pytest -q
@@ -26,9 +34,9 @@ if [ "${FIRELINE_SKIP_AUDIT:-0}" != "1" ]; then
   step "pip-audit" .venv/bin/pip-audit --progress-spinner off
 fi
 step "fireline verify" "$PYTHON" -m fireline.cli verify
-step "frontend typecheck" bash -c 'cd frontend && pnpm typecheck'
-step "frontend lint" bash -c 'cd frontend && pnpm lint'
-step "frontend build" bash -c 'cd frontend && pnpm build'
+step "frontend typecheck" run_pnpm typecheck
+step "frontend lint" run_pnpm lint
+step "frontend build" run_pnpm build
 
 if [ "$STATUS" -ne 0 ]; then
   echo "Verification completed with failures." >&2

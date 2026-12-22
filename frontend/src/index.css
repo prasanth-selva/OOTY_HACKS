@@ -49,11 +49,11 @@
 
 @layer components {
   .panel {
-    @apply rounded-xl border border-ink-700/80 bg-ink-850/90 shadow-panel;
+    @apply min-w-0 max-w-full rounded-xl border border-ink-700/80 bg-ink-850/90 shadow-panel;
   }
 
   .panel-header {
-    @apply flex items-center justify-between gap-3 border-b border-ink-700/70 px-4 py-3;
+    @apply flex flex-wrap items-center justify-between gap-3 border-b border-ink-700/70 px-4 py-3;
   }
 
   .kpi-label {

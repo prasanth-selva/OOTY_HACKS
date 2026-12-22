@@ -147,7 +147,9 @@ export interface ProbabilityCell {
 
 export interface FeatureImportance {
   feature: string;
-  coefficient: number;
+  coefficient?: number;
+  absolute_coefficient?: number;
+  feature_importance?: number;
 }
 
 export interface ForecastPayload {
@@ -197,10 +199,12 @@ export interface ForecastPayload {
     fusion_holdout: Record<
       string,
       {
-        brier_baseline: number;
+        brier_ml: number;
         brier_fused: number;
         brier_physics_calibrated: number;
-        improvement_pct: number;
+        pr_auc_fused: number;
+        roc_auc_fused: number;
+        physics_weight: number;
       }
     >;
     note: string;
@@ -424,13 +428,16 @@ export interface VerificationReport {
 export interface EvaluationCenterPayload {
   verification: VerificationReport;
   model_validation: {
-    split: Record<string, unknown>;
+    protocol: Record<string, unknown>;
+    before_after_checkpoint_66: Record<string, unknown>;
     targets: Record<
       string,
       {
         selected_predictor: string;
-        logistic: Record<string, unknown>;
-        reconstruction_baseline: Record<string, unknown>;
+        selected_threshold: number;
+        selection_rule: string;
+        development: Record<string, Record<string, unknown>>;
+        inspected_checkpoint_66: Record<string, unknown>;
       }
     >;
     physics_fusion?: {

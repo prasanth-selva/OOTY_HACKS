@@ -1,5 +1,30 @@
 # Development Progress
 
+## Phase 2 scientific optimization — completed 22 December 2026
+
+- Froze the original full-platform baseline at local commit `cd2bc75` and annotated tag
+  `phase2-pre-optimization`; no push or deployment was performed.
+- Diagnosed the weak-target failure as a moving-front representation gap plus stale sparse thermal
+  evidence, not a positive-class indexing or coordinate inversion defect.
+- Added 28 leakage-safe propagation, neighborhood, wind, terrain, fuel, moisture, distance, and
+  coverage features.
+- Compared logistic regression, Random Forest, Extra Trees, HistGradientBoosting, and XGBoost over
+  rolling origins 30/42/54 with monotone cross-fitted calibration.
+- Selected Extra Trees for all four targets; development-only thresholds make precision, recall,
+  and F1 explicit without changing official probability outputs.
+- Improved checkpoint-66 regression ROC-AUC from 0.431→0.741 (active), 0.385→0.645 (new 30m),
+  0.350→0.800 (new 60m), and 0.901→0.969 (cumulative). Checkpoint 66 is documented as previously
+  inspected, not independent.
+- Reworked physics-fusion selection to retain at least 98% of ML PR-AUC and ROC-AUC; evidence
+  selects weight 0.0 for both horizons rather than silently discarding ML with weight 1.0.
+- Tested three containment variants. All improved coordination but regressed affected-area
+  reduction, so the original planner was restored. All variants retained zero constraint
+  violations.
+- Regenerated the provisional 40,960-row blind export with SHA-256
+  `84a5440d25152aabea9ee5d54cd0399e63a65e96b707e2b19c5f36d5d1df5425`.
+- Added machine-readable diagnostics, experiment ledger, calibration/PR curves, and before/after
+  UI evidence.
+
 ## Completed
 
 ### Phase 1 — Data foundation

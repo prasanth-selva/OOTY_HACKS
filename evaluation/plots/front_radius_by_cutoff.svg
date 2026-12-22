@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="430" viewBox="0 0 820 430">
+<rect width="100%" height="100%" fill="#0b0f14"/>
+<text x="72" y="28" fill="#e5e7eb" font-family="sans-serif" font-size="18">Positive-class radius from the official ignition cell</text>
+<line x1="72" y1="354.0" x2="772" y2="354.0" stroke="#25303d"/>
+<text x="62" y="358.0" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="11">0.00</text>
+<line x1="72" y1="294.0" x2="772" y2="294.0" stroke="#25303d"/>
+<text x="62" y="298.0" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="11">6.40</text>
+<line x1="72" y1="234.0" x2="772" y2="234.0" stroke="#25303d"/>
+<text x="62" y="238.0" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="11">12.80</text>
+<line x1="72" y1="174.0" x2="772" y2="174.0" stroke="#25303d"/>
+<text x="62" y="178.0" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="11">19.20</text>
+<line x1="72" y1="114.0" x2="772" y2="114.0" stroke="#25303d"/>
+<text x="62" y="118.0" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="11">25.60</text>
+<line x1="72" y1="54.0" x2="772" y2="54.0" stroke="#25303d"/>
+<text x="62" y="58.0" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="11">31.99</text>
+<polyline points="72.0,281.1 247.0,235.9 422.0,164.1 597.0,117.4 772.0,71.9" fill="none" stroke="#ff6b35" stroke-width="2.5"/>
+<circle cx="72.0" cy="281.1" r="4" fill="#ff6b35"/>
+<circle cx="247.0" cy="235.9" r="4" fill="#ff6b35"/>
+<circle cx="422.0" cy="164.1" r="4" fill="#ff6b35"/>
+<circle cx="597.0" cy="117.4" r="4" fill="#ff6b35"/>
+<circle cx="772.0" cy="71.9" r="4" fill="#ff6b35"/>
+<rect x="72" y="386" width="12" height="12" fill="#ff6b35"/>
+<text x="90" y="396" fill="#cbd5e1" font-family="sans-serif" font-size="11">burning_now</text>
+<polyline points="72.0,295.6 247.0,257.7 422.0,217.8 597.0,178.9 772.0,152.1" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+<circle cx="72.0" cy="295.6" r="4" fill="#22d3ee"/>
+<circle cx="247.0" cy="257.7" r="4" fill="#22d3ee"/>
+<circle cx="422.0" cy="217.8" r="4" fill="#22d3ee"/>
+<circle cx="597.0" cy="178.9" r="4" fill="#22d3ee"/>
+<circle cx="772.0" cy="152.1" r="4" fill="#22d3ee"/>
+<rect x="247" y="386" width="12" height="12" fill="#22d3ee"/>
+<text x="265" y="396" fill="#cbd5e1" font-family="sans-serif" font-size="11">affected_now</text>
+<polyline points="72.0,255.2 247.0,218.7 422.0,139.1 597.0,111.4 772.0,57.9" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+<circle cx="72.0" cy="255.2" r="4" fill="#fbbf24"/>
+<circle cx="247.0" cy="218.7" r="4" fill="#fbbf24"/>
+<circle cx="422.0" cy="139.1" r="4" fill="#fbbf24"/>
+<circle cx="597.0" cy="111.4" r="4" fill="#fbbf24"/>
+<circle cx="772.0" cy="57.9" r="4" fill="#fbbf24"/>
+<rect x="422" y="386" width="12" height="12" fill="#fbbf24"/>
+<text x="440" y="396" fill="#cbd5e1" font-family="sans-serif" font-size="11">new_affected_3</text>
+<polyline points="72.0,248.2 247.0,205.5 422.0,129.3 597.0,103.2 772.0,54.0" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+<circle cx="72.0" cy="248.2" r="4" fill="#4ade80"/>
+<circle cx="247.0" cy="205.5" r="4" fill="#4ade80"/>
+<circle cx="422.0" cy="129.3" r="4" fill="#4ade80"/>
+<circle cx="597.0" cy="103.2" r="4" fill="#4ade80"/>
+<circle cx="772.0" cy="54.0" r="4" fill="#4ade80"/>
+<rect x="597" y="386" width="12" height="12" fill="#4ade80"/>
+<text x="615" y="396" fill="#cbd5e1" font-family="sans-serif" font-size="11">new_affected_6</text>
+<text x="72.0" y="374" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="11">18</text>
+<text x="247.0" y="374" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="11">30</text>
+<text x="422.0" y="374" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="11">42</text>
+<text x="597.0" y="374" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="11">54</text>
+<text x="772.0" y="374" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="11">66</text>
+<text x="422.0" y="397" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="12">Checkpoint step</text>
+<text transform="translate(18 204.0) rotate(-90)" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="12">Mean radius (grid cells)</text>
+</svg>

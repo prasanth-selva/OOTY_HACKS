@@ -65,7 +65,9 @@ export function Card({
               {subtitle && <p className="mt-0.5 truncate text-xs text-slate-500">{subtitle}</p>}
             </div>
           </div>
-          {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
+          {action && (
+            <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">{action}</div>
+          )}
         </header>
       )}
       {children}

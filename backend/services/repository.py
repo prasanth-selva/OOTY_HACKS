@@ -372,10 +372,12 @@ class Repository:
                     "authorized_training_scenarios": metadata.get("authorized_training_scenarios"),
                     "fusion_holdout": {
                         target: {
-                            "brier_baseline": values["reconstruction_baseline"]["brier_score"],
+                            "brier_ml": values["ml_selected"]["brier_score"],
                             "brier_fused": values["fused_selected"]["brier_score"],
                             "brier_physics_calibrated": values["physics_calibrated"]["brier_score"],
-                            "improvement_pct": values["brier_improvement_vs_baseline_pct"],
+                            "pr_auc_fused": values["fused_selected"]["pr_auc"],
+                            "roc_auc_fused": values["fused_selected"]["roc_auc"],
+                            "physics_weight": values["fusion_weight_on_physics"],
                         }
                         for target, values in fusion_holdout.items()
                     },
@@ -404,7 +406,7 @@ class Repository:
             if directory.is_dir():
                 for path in directory.glob(pattern):
                     tag = path.stem.split("strategy_benchmark_")[-1].split("benchmark_")[-1]
-                    if tag and TAG_PATTERN.match(tag):
+                    if tag and not tag.startswith("candidate_") and TAG_PATTERN.match(tag):
                         tags.add(tag)
         return sorted(tags)
 
@@ -435,12 +437,15 @@ class Repository:
             return {
                 "verification": verification,
                 "model_validation": {
-                    "split": model.get("split"),
+                    "protocol": model.get("protocol"),
+                    "before_after_checkpoint_66": model.get("before_after_checkpoint_66"),
                     "targets": {
                         target: {
                             "selected_predictor": values.get("selected_predictor"),
-                            "logistic": values.get("logistic"),
-                            "reconstruction_baseline": values.get("reconstruction_baseline"),
+                            "selected_threshold": values.get("selected_threshold"),
+                            "selection_rule": values.get("selection_rule"),
+                            "development": values.get("development"),
+                            "inspected_checkpoint_66": values.get("inspected_checkpoint_66"),
                         }
                         for target, values in model.get("targets", {}).items()
                     },

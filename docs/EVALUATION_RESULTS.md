@@ -1,5 +1,31 @@
 # Evaluation Results
 
+## Phase 2 scientific optimization update
+
+The exact pre-optimization state is frozen at commit `cd2bc75` / tag
+`phase2-pre-optimization`. Model selection now uses rolling development origins 30, 42, and 54;
+checkpoint 66 is previously inspected regression evidence.
+
+| Target | Brier before → after | PR-AUC before → after | ROC-AUC before → after | F1 before → after |
+|---|---:|---:|---:|---:|
+| burning_now | 0.0962 → 0.0830 | 0.0823 → 0.1905 | 0.4314 → 0.7414 | 0.000 → 0.291 |
+| affected_now | 0.1203 → 0.0610 | 0.9505 → 0.9853 | 0.9009 → 0.9692 | 0.878 → 0.943 |
+| new_affected_3 | 0.0566 → 0.0554 | 0.0455 → 0.0858 | 0.3853 → 0.6450 | 0.000 → 0.144 |
+| new_affected_6 | 0.0927 → 0.0824 | 0.0723 → 0.2345 | 0.3503 → 0.7999 | 0.000 → 0.338 |
+
+All targets select monotone-calibrated Extra Trees. Development-selected thresholds are 0.190,
+0.508, 0.069, and 0.182 respectively. Physics fusion weights are 0.0 because nonzero weights
+failed the development PR-AUC/ROC-AUC retention gate. The regenerated blind export has 40,960
+validated rows and SHA-256 `84a5440d25152aabea9ee5d54cd0399e63a65e96b707e2b19c5f36d5d1df5425`.
+
+Containment experiments did not produce an admissible improvement. Three variants increased
+coordination efficiency but reduced affected-area performance, so the 3.47% nominal / 3.24%
+wind-shift baseline remains deployed with zero constraint violations. See
+`docs/ROOT_CAUSE_ANALYSIS.md` and `experiments/scientific_optimization/ledger.json`.
+
+The historical sections below preserve the frozen stage-1 evidence for comparison; they are not
+the currently deployed predictive metrics.
+
 All numbers below are measured from artifacts produced in this workspace on 21 December 2026
 (synthetic benchmark only). Commands to reproduce are in each section.
 
@@ -28,7 +54,7 @@ All numbers below are measured from artifacts produced in this workspace on 21 D
 - Injecting future thermal/weather packets with `available_step = T + 1` does not change the
   checkpoint reconstruction (unit-tested for reconstruction and forecast).
 
-## 3. Predictive validation (CAL01, forward checkpoint holdout)
+## 3. Stage-1 predictive validation (frozen baseline)
 
 Protocol: train cutoffs 18, 30, 42, 54 (16,384 rows); holdout cutoff 66 (4,096 rows). Selection by
 Brier score. No `BLIND01`/`BLIND02` labels exist or are used.

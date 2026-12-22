@@ -24,15 +24,23 @@
       "status": "pass"
     },
     {
-      "detail": "Fusion weights {'new_30m': 1.0, 'new_60m': 1.0}; CAL01-only provenance.",
+      "detail": "Fusion weights {'new_30m': 0.0, 'new_60m': 0.0}; CAL01-only provenance.",
       "evidence": {
         "fusion_weights": {
-          "new_30m": 1.0,
-          "new_60m": 1.0
+          "new_30m": 0.0,
+          "new_60m": 0.0
         },
-        "holdout_improvement_pct": {
-          "new_affected_3": 14.14309704434317,
-          "new_affected_6": 12.716245330342158
+        "inspected_checkpoint_66": {
+          "new_affected_3": {
+            "brier": 0.05535669870288614,
+            "pr_auc": 0.08580748946932083,
+            "roc_auc": 0.6449717369953722
+          },
+          "new_affected_6": {
+            "brier": 0.08241609094668909,
+            "pr_auc": 0.23448086522109052,
+            "roc_auc": 0.7998704229424337
+          }
         }
       },
       "id": "physics_fusion",
@@ -48,7 +56,7 @@
         "logical_validator": "passed",
         "rows": 40960,
         "scenario_checkpoint_pairs": 10,
-        "sha256": "050b7290c1447b651e8adfbae1b15a9b25cbe1e2c8fabe0610621b1ffa89ddbc"
+        "sha256": "84a5440d25152aabea9ee5d54cd0399e63a65e96b707e2b19c5f36d5d1df5425"
       },
       "id": "blind_export",
       "name": "Blind prediction export",
@@ -141,7 +149,7 @@
     }
   ],
   "failed_required_checks": [],
-  "generated_at_utc": "2026-12-21T17:21:27Z",
+  "generated_at_utc": "2026-12-22T07:59:52Z",
   "status": "ok",
   "submission_schema_status": "provisional"
 }

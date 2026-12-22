@@ -220,7 +220,7 @@ export function EvaluationCenter() {
               {Object.entries(data.model_validation.targets).map(([name, values]) => {
                 const fusion = data.model_validation.physics_fusion;
                 const fused = fusion?.holdout?.[name]?.fused_selected;
-                const selected: Record<string, unknown> = fused ?? (values.selected_predictor === 'logistic' ? values.logistic : values.reconstruction_baseline);
+                const selected: Record<string, unknown> = fused ?? values.inspected_checkpoint_66;
                 const weight = fusion?.fusion_weights?.[name.includes('_3') ? 'new_30m' : 'new_60m'];
                 return (
                   <tr key={name} className="border-b border-ink-800">
@@ -242,7 +242,7 @@ export function EvaluationCenter() {
             </tbody>
           </table>
           <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
-            Rows for new_affected_3 and new_affected_6 show the deployed physics-fusion predictor at holdout checkpoint 66. Brier calibration improves over the reconstruction baseline, but ranking quality is weak (ROC-AUC below 0.5, precision/recall 0 at a 0.5 threshold for the fused new-spread targets). Do not use thresholded new-spread calls as operational decisions.
+            Model and fusion choices use rolling-origin development checkpoints. Checkpoint 66 was already inspected, so these values are transparent regression evidence rather than an independent generalisation estimate. Thresholds shown were selected on development predictions.
           </p>
           <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
             Model version {String(data.model_metadata.model_version)} · seed {String(data.model_metadata.random_seed)} · authorised training scenarios {String(data.model_metadata.authorized_training_scenarios)}. The model is a synthetic-benchmark artifact, not validated for real-world wildfire prediction.
