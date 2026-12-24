@@ -21,4 +21,5 @@ datasets/metadata/generated/*
 datasets/synthetic/
 frontend/test-results/
 frontend/playwright-report/
+/artifacts/
 

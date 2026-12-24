@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
-import { Box, Map as MapIcon, Mountain } from 'lucide-react';
+import { Box, Grid3X3, Map as MapIcon, Mountain, PanelRightClose, PanelRightOpen } from 'lucide-react';
 import { GridCanvas, type GridLayer } from '../components/GridCanvas';
 import { CellInspector, Legend, type InspectorRow } from '../components/CellInspector';
 import { Badge, Button, Card, ErrorState, InfoNote, LoadingState, PageHeader, Select } from '../components/ui';
@@ -8,6 +8,7 @@ import { api } from '../lib/api';
 import { cellCoords, cellIdFromIndex, fmtNumber, fmtProbability } from '../lib/format';
 import { LAND_COVER_NAMES } from '../lib/palette';
 import { useAppStore } from '../store/useAppStore';
+import type { MapMode } from '../lib/gis/types';
 
 const Terrain3D = lazy(() => import('../components/Terrain3D'));
 
@@ -108,7 +109,8 @@ export function TerrainIntelligence() {
   const cutoffStep = useAppStore((state) => state.cutoffStep);
   const resources = useAppStore((state) => state.resources);
   const [layerId, setLayerId] = useState<LayerId>('terrain');
-  const [view3d, setView3d] = useState(false);
+  const [mapMode, setMapMode] = useState<MapMode>('gis');
+  const [panelOpen, setPanelOpen] = useState(true);
   const [selected, setSelected] = useState<number | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
   const [showStaging, setShowStaging] = useState(false);
@@ -215,50 +217,26 @@ export function TerrainIntelligence() {
         title="Interactive Terrain Intelligence"
         description="Inspect the 64 × 64 terrain grid, reconstructed fire state, forecast risk, observation quality, and unit staging. 2D and 3D views share the same data."
         tag={<Badge tone="cyan">{scenarioId} · step {cutoffStep}</Badge>}
-        actions={
-          <div className="flex items-center gap-1 rounded-lg border border-ink-700 bg-ink-850 p-1">
-            <Button
-              size="sm"
-              variant={!view3d ? 'primary' : 'ghost'}
-              onClick={() => setView3d(false)}
-              aria-pressed={!view3d}
-            >
-              <MapIcon className="h-3.5 w-3.5" /> 2D grid
-            </Button>
-            <Button
-              size="sm"
-              variant={view3d ? 'primary' : 'ghost'}
-              onClick={() => setView3d(true)}
-              aria-pressed={view3d}
-            >
-              <Box className="h-3.5 w-3.5" /> 3D terrain
-            </Button>
-          </div>
-        }
       />
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className={`grid gap-4 ${panelOpen ? 'xl:grid-cols-[minmax(0,1fr)_320px]' : ''}`}>
         <Card
           title={activeOption.label}
           subtitle={activeOption.description}
           icon={<Mountain className="h-4 w-4" />}
-          action={
-            <Select
-              value={layerId}
-              onChange={(event) => setLayerId(event.target.value as LayerId)}
-              aria-label="Map layer"
-              className="h-8 max-w-[260px] text-xs"
-            >
-              {LAYER_OPTIONS.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.label}
-                </option>
-              ))}
-            </Select>
-          }
+          action={<Button size="sm" variant="ghost" onClick={() => setPanelOpen((value) => !value)} aria-label={panelOpen ? 'Collapse intelligence panel' : 'Open intelligence panel'}>{panelOpen ? <PanelRightClose className="h-3.5 w-3.5" /> : <PanelRightOpen className="h-3.5 w-3.5" />}{panelOpen ? 'Hide panel' : 'Intelligence'}</Button>}
         >
           <div className="space-y-3 p-4">
-            {view3d ? (
+            <div className="relative">
+              <div className="absolute left-1/2 top-2 z-30 flex max-w-[calc(100%-100px)] -translate-x-1/2 items-center gap-1 rounded-lg border border-white/10 bg-[#101710]/94 p-1 shadow-xl backdrop-blur">
+                <Button size="sm" variant={mapMode === 'gis' ? 'primary' : 'ghost'} onClick={() => setMapMode('gis')} aria-pressed={mapMode === 'gis'}><MapIcon className="h-3.5 w-3.5" /> GIS</Button>
+                <Button size="sm" variant={mapMode === 'twin' ? 'primary' : 'ghost'} onClick={() => setMapMode('twin')} aria-pressed={mapMode === 'twin'}><Box className="h-3.5 w-3.5" /> 3D</Button>
+                <Button size="sm" variant={mapMode === 'grid' ? 'primary' : 'ghost'} onClick={() => setMapMode('grid')} aria-pressed={mapMode === 'grid'}><Grid3X3 className="h-3.5 w-3.5" /> Grid</Button>
+                <Select value={layerId} onChange={(event) => setLayerId(event.target.value as LayerId)} aria-label="Map layer" className="hidden h-8 max-w-[230px] text-xs md:block">
+                  {LAYER_OPTIONS.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+                </Select>
+              </div>
+            {mapMode === 'twin' ? (
               <Suspense
                 fallback={
                   <div className="flex aspect-square items-center justify-center rounded-lg border border-ink-700 text-sm text-slate-500">
@@ -266,7 +244,7 @@ export function TerrainIntelligence() {
                   </div>
                 }
               >
-                <Terrain3D terrain={terrainData} layer={layer} label={activeOption.label} />
+                <Terrain3D terrain={terrainData} layer={layer} label={activeOption.label} units={stagingUnits} />
               </Suspense>
             ) : (
               <GridCanvas
@@ -277,8 +255,13 @@ export function TerrainIntelligence() {
                 onSelect={setSelected}
                 onHover={setHovered}
                 label={`Terrain intelligence map: ${activeOption.label}`}
+                scientificGrid={mapMode === 'grid'}
               />
             )}
+            </div>
+            <Select value={layerId} onChange={(event) => setLayerId(event.target.value as LayerId)} aria-label="Mobile map layer" className="h-9 w-full text-xs md:hidden">
+              {LAYER_OPTIONS.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+            </Select>
             <div className="flex flex-wrap items-end justify-between gap-3">
               <Legend items={activeOption.legend} title="Legend" />
               {layerId === 'terrain' && (
@@ -295,12 +278,12 @@ export function TerrainIntelligence() {
             </div>
             <InfoNote tone="info">
               Zoom with the mouse wheel or + / − keys. Drag to pan. Double-click or press 0 to reset the view.
-              {view3d && ' 3D view uses a lightweight mesh and automatically falls back to 2D if WebGL is unavailable.'}
+              {mapMode === 'twin' && ' 3D view uses a bounded interpolated mesh and preserves the same selected scientific layer.'}
             </InfoNote>
           </div>
         </Card>
 
-        <div className="space-y-4">
+        {panelOpen && <div className="space-y-4 max-xl:rounded-lg max-xl:border max-xl:border-ink-700 max-xl:bg-ink-900/95">
           <Card title="Cell inspection" icon={<Mountain className="h-4 w-4" />}>
             <div className="p-4">
               <CellInspector
@@ -333,7 +316,7 @@ export function TerrainIntelligence() {
               </div>
             </div>
           </Card>
-        </div>
+        </div>}
       </div>
     </div>
   );

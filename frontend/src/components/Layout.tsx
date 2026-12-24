@@ -223,9 +223,9 @@ export function Layout() {
                 className="hidden h-8 text-xs sm:block"
                 title="Graphics quality for canvas rendering"
               >
-                <option value="high">Graphics: High</option>
+                <option value="high">Graphics: Ultra</option>
                 <option value="balanced">Graphics: Balanced</option>
-                <option value="low">Graphics: Low</option>
+                <option value="low">Graphics: Performance</option>
               </Select>
             </div>
           </div>

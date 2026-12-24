@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { EChartsOption } from 'echarts';
 import { BarChart3, Download, GitCompareArrows, Play, Pause, RotateCcw } from 'lucide-react';
-import { GridCanvas, type GridLayer } from '../components/GridCanvas';
+import { GridCanvas, type GridLayer, type MapView } from '../components/GridCanvas';
 import { EChart } from '../components/Charts';
 import { baseChartOption, CHART_COLORS } from '../lib/chartTheme';
 import { Badge, Button, Card, ErrorState, InfoNote, LoadingState, PageHeader, Select, Stat } from '../components/ui';
@@ -22,11 +22,15 @@ function GridFromRun({
   run,
   step,
   label,
+  view,
+  onViewChange,
 }: {
   terrain: ReturnType<typeof useApi<Awaited<ReturnType<typeof api.terrain>>>>['data'];
   run: ReplayRun;
   step: number;
   label: string;
+  view: MapView;
+  onViewChange: (view: MapView) => void;
 }) {
   const traceStep = run.trace[Math.min(step, run.trace.length - 1)] ?? null;
   const layer = useMemo<GridLayer>(() => {
@@ -55,6 +59,8 @@ function GridFromRun({
         units={traceStep?.units ?? []}
         interactive={false}
         label={label}
+        viewState={view}
+        onViewChange={onViewChange}
       />
       {traceStep && (
         <div className="text-[11px] text-slate-500">
@@ -69,6 +75,7 @@ export function StrategyComparison() {
   const [tag, setTag] = useState<'nominal' | 'wind_shift'>('nominal');
   const [seed, setSeed] = useState(2026);
   const [replayEnabled, setReplayEnabled] = useState(true);
+  const [comparisonView, setComparisonView] = useState<MapView>({ scale: 1, tx: 0, ty: 0 });
 
   const terrain = useApi(() => api.terrain(), []);
   const nominal = useApi(() => api.benchmark('nominal'), []);
@@ -393,6 +400,8 @@ export function StrategyComparison() {
                     run={run}
                     step={playback.index}
                     label={`${strategyLabel(run.strategy)} replay map at step ${playback.index}`}
+                    view={comparisonView}
+                    onViewChange={setComparisonView}
                   />
                 ))}
               </div>

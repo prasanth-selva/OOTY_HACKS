@@ -1,177 +1,26 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Crosshair,
+  Layers3,
+  Maximize2,
+  Minimize2,
+  Mountain,
+  RotateCcw,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import type { TerrainPayload, UnitState } from '../lib/types';
 import { cn } from '../lib/cn';
-import {
-  UNAVAILABLE,
-  UNAVAILABLE_DARK,
-  cyanRamp,
-  emberRamp,
-  reliabilityRamp,
-  riskRamp,
-  terrainColor,
-  uncertaintyRamp,
-  type RGBA,
-} from '../lib/palette';
+import { buildSurfaceImage } from '../lib/gis/surface';
+import { buildTerrainContours, buildThresholdContours } from '../lib/gis/contours';
+import { CELL_METRES, GRID_SIZE as GRID, type MapView, type ScientificLayer } from '../lib/gis/types';
 
-export type GridLayer =
-  | { kind: 'terrain' }
-  | {
-      kind: 'probability';
-      values: number[];
-      ramp: 'ember' | 'risk' | 'cyan' | 'uncertainty' | 'reliability';
-      showBlackout?: number[];
-      visibleThreshold?: number;
-    }
-  | {
-      kind: 'fire';
-      active: number[];
-      burned: number[];
-      suppression?: number[];
-      coverage?: number[];
-      showUnavailable?: boolean;
-    }
-  | { kind: 'coverage'; coverage: number[]; reliability: number[]; conflict?: number[] }
-  | { kind: 'thermal'; thermal: number[]; coverage: number[] };
+export type GridLayer = ScientificLayer;
+export type { MapView } from '../lib/gis/types';
 
-const GRID = 64;
 const CELLS = GRID * GRID;
-
-interface View {
-  scale: number;
-  tx: number;
-  ty: number;
-}
-const DEFAULT_VIEW: View = { scale: 1, tx: 0, ty: 0 };
-
-function rampColor(ramp: 'ember' | 'risk' | 'cyan' | 'uncertainty' | 'reliability', value: number): RGBA {
-  switch (ramp) {
-    case 'ember':
-      return emberRamp(value);
-    case 'risk':
-      return riskRamp(value);
-    case 'cyan':
-      return cyanRamp(value);
-    case 'uncertainty':
-      return uncertaintyRamp(value);
-    case 'reliability':
-      return reliabilityRamp(value);
-  }
-}
-
-function hatchColor(index: number): RGBA {
-  const row = Math.floor(index / GRID);
-  const col = index % GRID;
-  return (row + col) % 4 < 2 ? UNAVAILABLE : UNAVAILABLE_DARK;
-}
-
-function shade(color: RGBA, factor: number, alpha = 255): RGBA {
-  return [
-    Math.round(color[0] * factor),
-    Math.round(color[1] * factor),
-    Math.round(color[2] * factor),
-    alpha,
-  ];
-}
-
-function buildImage(layer: GridLayer, terrain: TerrainPayload | null): ImageData | null {
-  if (!terrain) return null;
-  const image = new ImageData(GRID, GRID);
-  const data = image.data;
-  const put = (index: number, color: RGBA) => {
-    const offset = index * 4;
-    data[offset] = color[0];
-    data[offset + 1] = color[1];
-    data[offset + 2] = color[2];
-    data[offset + 3] = color[3];
-  };
-  for (let index = 0; index < CELLS; index += 1) {
-    const base = terrainColor(
-      index,
-      terrain.elevation_m,
-      terrain.land_cover,
-      terrain.burnable,
-    );
-    if (layer.kind === 'terrain') {
-      put(index, base);
-      continue;
-    }
-    if (layer.kind === 'probability') {
-      const threshold = layer.visibleThreshold ?? 0.012;
-      const value = layer.values[index] ?? 0;
-      let color: RGBA = shade(base, 0.52, 255);
-      if (layer.showBlackout && layer.showBlackout[index] && layer.ramp !== 'uncertainty') {
-        color = hatchColor(index);
-      }
-      if (value >= threshold) {
-        const ramp = rampColor(layer.ramp, value);
-        const strength = Math.min(1, Math.max(0.25, value / (layer.ramp === 'risk' ? 0.3 : 0.8)));
-        color = [
-          Math.round(color[0] * (1 - strength) + ramp[0] * strength),
-          Math.round(color[1] * (1 - strength) + ramp[1] * strength),
-          Math.round(color[2] * (1 - strength) + ramp[2] * strength),
-          255,
-        ];
-      }
-      put(index, color);
-      continue;
-    }
-    if (layer.kind === 'coverage') {
-      if (layer.coverage[index] > 0) {
-        const reliability = layer.reliability[index] ?? 0;
-        const color = reliabilityRamp(reliability);
-        const conflict = layer.conflict && layer.conflict[index] > 0.5;
-        put(index, conflict ? [255, 176, 32, 255] : color);
-      } else {
-        put(index, hatchColor(index));
-      }
-      continue;
-    }
-    if (layer.kind === 'thermal') {
-      if (layer.coverage[index] <= 0) {
-        put(index, hatchColor(index));
-        continue;
-      }
-      const value = layer.thermal[index] ?? 0;
-      const baseDim = shade(base, 0.42);
-      if (value <= 0.01) {
-        put(index, baseDim);
-      } else {
-        const color = riskRamp(Math.min(1, value * 1.3));
-        put(index, color);
-      }
-      continue;
-    }
-    // Fire state layer from simulation or reconstruction.
-    const active = (layer.active[index] ?? 0) > 0.5 || (layer.active[index] ?? 0) > 0.25;
-    const burned = (layer.burned[index] ?? 0) > 0.5;
-    const suppression = layer.suppression?.[index] ?? 0;
-    let color: RGBA = shade(base, layer.showUnavailable ? 0.62 : 0.72);
-    if (!terrain.burnable[index]) {
-      color = [52, 56, 64, 255];
-    }
-    if (layer.showUnavailable && layer.coverage && layer.coverage[index] <= 0 && !active && !burned) {
-      color = hatchColor(index);
-    }
-    if (burned && !active) {
-      color = [88, 42, 32, 255];
-    }
-    if (active) {
-      color = [255, 116, 52, 255];
-    }
-    if (suppression > 0.05) {
-      const k = Math.min(1, suppression);
-      color = [
-        Math.round(color[0] * (1 - 0.55 * k) + 56 * 0.55 * k),
-        Math.round(color[1] * (1 - 0.55 * k) + 189 * 0.55 * k),
-        Math.round(color[2] * (1 - 0.55 * k) + 248 * 0.55 * k),
-        255,
-      ];
-    }
-    put(index, color);
-  }
-  return image;
-}
+const DEFAULT_VIEW: MapView = { scale: 1, tx: 0, ty: 0 };
 
 interface GridCanvasProps {
   layer: GridLayer;
@@ -185,6 +34,9 @@ interface GridCanvasProps {
   className?: string;
   onSelect?: (index: number) => void;
   onHover?: (index: number | null) => void;
+  viewState?: MapView;
+  onViewChange?: (view: MapView) => void;
+  scientificGrid?: boolean;
 }
 
 export function GridCanvas({
@@ -199,17 +51,62 @@ export function GridCanvas({
   className,
   onSelect,
   onHover,
+  viewState,
+  onViewChange,
+  scientificGrid = false,
 }: GridCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const offscreenRef = useRef<HTMLCanvasElement | null>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
-  const [view, setView] = useState<View>(DEFAULT_VIEW);
+  const [localView, setLocalView] = useState<MapView>(DEFAULT_VIEW);
+  const view = viewState ?? localView;
+  const setView = useCallback((update: MapView | ((current: MapView) => MapView)) => {
+    const next = typeof update === 'function' ? update(view) : update;
+    if (!viewState) setLocalView(next);
+    onViewChange?.(next);
+  }, [onViewChange, view, viewState]);
+  const [showGrid, setShowGrid] = useState(false);
+  const [showContours, setShowContours] = useState(true);
+  const [showDisplay, setShowDisplay] = useState(false);
+  const [overlayOpacity, setOverlayOpacity] = useState(86);
+  const [fullscreen, setFullscreen] = useState(false);
   const dragRef = useRef<{ x: number; y: number; tx: number; ty: number; moved: boolean } | null>(null);
+  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const pinchRef = useRef<{ distance: number; scale: number } | null>(null);
   const hoverFrame = useRef<number | null>(null);
   const quality = useAppStore((state) => state.quality);
 
-  const image = useMemo(() => buildImage(layer, terrain), [layer, terrain]);
+  const surfaceResolution = quality === 'high' ? 1024 : quality === 'balanced' ? 512 : 256;
+  const surface = useMemo(
+    () => terrain ? buildSurfaceImage(terrain, layer, surfaceResolution, scientificGrid, overlayOpacity / 100) : null,
+    [layer, overlayOpacity, scientificGrid, surfaceResolution, terrain],
+  );
+  const image = surface?.image ?? null;
+  const contours = useMemo(() => {
+    if (!terrain || !showContours) return [];
+    if (layer.kind === 'terrain') {
+      return buildTerrainContours(terrain.elevation_m).map((contour) => ({ ...contour, kind: 'elevation' as const }));
+    }
+    if (layer.kind === 'probability') {
+      const max = Math.max(...layer.values, 0);
+      const levels = max > 0.35 ? [0.1, 0.25, 0.5] : [max * 0.25, max * 0.55, max * 0.82].filter((value) => value > 0.005);
+      return buildThresholdContours(layer.values, levels).map((contour) => ({ ...contour, kind: 'forecast' as const }));
+    }
+    if (layer.kind === 'fire') {
+      return [
+        ...buildThresholdContours(layer.burned, [0.5]).map((contour) => ({ ...contour, kind: 'burned' as const })),
+        ...buildThresholdContours(layer.active, [0.25]).map((contour) => ({ ...contour, kind: 'active' as const })),
+      ];
+    }
+    return [];
+  }, [layer, showContours, terrain]);
+
+  useEffect(() => {
+    const onFullscreenChange = () => setFullscreen(document.fullscreenElement === containerRef.current);
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+  }, []);
 
   useEffect(() => {
     const element = containerRef.current;
@@ -245,8 +142,6 @@ export function GridCanvas({
 
     if (!offscreenRef.current) {
       offscreenRef.current = document.createElement('canvas');
-      offscreenRef.current.width = GRID;
-      offscreenRef.current.height = GRID;
     }
     const offscreen = offscreenRef.current;
     const offscreenContext = offscreen.getContext('2d');
@@ -255,22 +150,67 @@ export function GridCanvas({
       context.fillRect(0, 0, size.width, size.height);
       return;
     }
+    if (offscreen.width !== image.width || offscreen.height !== image.height) {
+      offscreen.width = image.width;
+      offscreen.height = image.height;
+    }
     offscreenContext.putImageData(image, 0, 0);
-    context.imageSmoothingEnabled = false;
+    // The scientific source remains 64×64. Bilinear display interpolation removes
+    // screen-door pixels without changing any source value or cell interaction.
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = quality === 'high' ? 'high' : 'medium';
     context.drawImage(
       offscreen,
       0,
       0,
-      GRID,
-      GRID,
+      image.width,
+      image.height,
       geometry.x0,
       geometry.y0,
       geometry.gridPixels,
       geometry.gridPixels,
     );
 
-    // Subtle cell grid when zoomed in.
-    if (geometry.cellPixels >= 9) {
+    // Data-derived elevation, probability, and fire perimeters.
+    for (const contour of contours) {
+      context.beginPath();
+      for (const [start, end] of contour.segments) {
+        context.moveTo(
+          geometry.x0 + (start.x + 0.5) * geometry.cellPixels,
+          geometry.y0 + (start.y + 0.5) * geometry.cellPixels,
+        );
+        context.lineTo(
+          geometry.x0 + (end.x + 0.5) * geometry.cellPixels,
+          geometry.y0 + (end.y + 0.5) * geometry.cellPixels,
+        );
+      }
+      const color = contour.kind === 'elevation'
+        ? contour.major ? 'rgba(226, 211, 164, 0.48)' : 'rgba(226, 211, 164, 0.22)'
+        : contour.kind === 'forecast'
+          ? contour.major ? 'rgba(255, 232, 190, 0.92)' : 'rgba(234, 155, 47, 0.62)'
+          : contour.kind === 'active' ? 'rgba(255, 226, 205, 0.98)' : 'rgba(116, 71, 54, 0.82)';
+      const width = contour.kind === 'elevation' ? (contour.major ? 1.15 : 0.65) : (contour.major ? 1.8 : 1.05);
+      context.strokeStyle = color;
+      context.lineWidth = Math.max(width, width * Math.sqrt(view.scale));
+      context.lineJoin = 'round';
+      context.lineCap = 'round';
+      context.stroke();
+      if (contour.kind === 'elevation' && contour.major && contour.segments.length > 12 && geometry.cellPixels > 6) {
+        const [point] = contour.segments[Math.floor(contour.segments.length * 0.43)];
+        const x = geometry.x0 + (point.x + 0.5) * geometry.cellPixels;
+        const y = geometry.y0 + (point.y + 0.5) * geometry.cellPixels;
+        const text = `${Math.round(contour.elevation)} m`;
+        context.font = '600 9px ui-monospace, monospace';
+        const textWidth = context.measureText(text).width;
+        context.fillStyle = 'rgba(18, 24, 18, 0.82)';
+        context.fillRect(x - 3, y - 7, textWidth + 6, 11);
+        context.fillStyle = 'rgba(238, 226, 188, 0.9)';
+        context.fillText(text, x, y + 2);
+      }
+    }
+
+    // Optional technical cell grid; hidden by default to preserve the terrain view.
+    if (showGrid || scientificGrid) {
       context.strokeStyle = 'rgba(7, 9, 12, 0.28)';
       context.lineWidth = 1;
       context.beginPath();
@@ -282,6 +222,22 @@ export function GridCanvas({
         context.lineTo(geometry.x0 + geometry.gridPixels, geometry.y0 + position);
       }
       context.stroke();
+    }
+
+    // Local metric coordinates only; the synthetic extent has no lat/lon reference.
+    if (geometry.gridPixels > 320) {
+      context.font = '500 9px ui-monospace, monospace';
+      context.fillStyle = 'rgba(234, 229, 207, 0.72)';
+      context.textAlign = 'center';
+      context.textBaseline = 'bottom';
+      for (const fraction of [0.25, 0.5, 0.75]) {
+        context.fillText(`${Math.round(fraction * GRID * CELL_METRES)} m E`, geometry.x0 + fraction * geometry.gridPixels, geometry.y0 + geometry.gridPixels - 4);
+      }
+      context.save();
+      context.translate(geometry.x0 + geometry.gridPixels - 5, geometry.y0 + geometry.gridPixels * 0.5);
+      context.rotate(-Math.PI / 2);
+      context.fillText(`${Math.round(GRID * CELL_METRES * 0.5)} m N`, 0, 0);
+      context.restore();
     }
 
     // Unit routes and markers.
@@ -319,16 +275,35 @@ export function GridCanvas({
             geometry.cellPixels,
           );
         }
-        const radius = Math.max(3.5, geometry.cellPixels * 0.36);
+        const radius = Math.max(4.5, geometry.cellPixels * 0.42);
         const cooling = unit.status === 'cooling_down';
         const suppressing = unit.status === 'suppressing';
+        const nextCell = unit.route[0] ? /^C(\d{4})$/.exec(unit.route[0]) : null;
+        const nextIndex = nextCell ? Number(nextCell[1]) : null;
+        const next = nextIndex === null ? null : centerOf(nextIndex % GRID, Math.floor(nextIndex / GRID));
+        const heading = next ? Math.atan2(next.py - origin.py, next.px - origin.px) + Math.PI / 2 : 0;
+        context.save();
+        context.translate(origin.px, origin.py);
+        context.rotate(heading);
         context.beginPath();
-        context.arc(origin.px, origin.py, radius, 0, Math.PI * 2);
+        context.moveTo(0, -radius);
+        context.lineTo(radius * 0.78, radius * 0.72);
+        context.lineTo(0, radius * 0.46);
+        context.lineTo(-radius * 0.78, radius * 0.72);
+        context.closePath();
         context.fillStyle = cooling ? '#64748b' : suppressing ? '#e0f2fe' : '#38bdf8';
         context.fill();
         context.lineWidth = Math.max(1.2, radius * 0.28);
         context.strokeStyle = suppressing ? '#ffb020' : '#0b0d11';
         context.stroke();
+        context.restore();
+        if (cooling) {
+          context.beginPath();
+          context.arc(origin.px, origin.py, radius * 1.45, -Math.PI / 2, Math.PI * 1.2);
+          context.strokeStyle = 'rgba(148, 163, 184, 0.9)';
+          context.lineWidth = Math.max(1, radius * 0.18);
+          context.stroke();
+        }
         if (geometry.cellPixels >= 7 || view.scale >= 1.8) {
           context.font = `600 ${Math.max(9, Math.min(12, geometry.cellPixels * 0.5))}px ui-monospace, monospace`;
           context.fillStyle = '#e2e8f0';
@@ -357,7 +332,7 @@ export function GridCanvas({
     if (selectedIndex !== null && selectedIndex >= 0 && selectedIndex < CELLS) {
       outline(selectedIndex, 'rgba(255, 255, 255, 0.95)', Math.max(1.5, geometry.cellPixels * 0.1));
     }
-  }, [geometry, image, selectedIndex, focusIndex, quality, showRoutes, size, units, view.scale]);
+  }, [contours, geometry, image, layer.kind, overlayOpacity, selectedIndex, focusIndex, quality, scientificGrid, showGrid, showRoutes, size, units, view.scale]);
 
   const cellAt = useCallback(
     (clientX: number, clientY: number): number | null => {
@@ -377,6 +352,13 @@ export function GridCanvas({
   const handlePointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
     if (!interactive) return;
     event.currentTarget.setPointerCapture(event.pointerId);
+    pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointersRef.current.size === 2) {
+      const [a, b] = [...pointersRef.current.values()];
+      pinchRef.current = { distance: Math.hypot(a.x - b.x, a.y - b.y), scale: view.scale };
+      dragRef.current = null;
+      return;
+    }
     dragRef.current = {
       x: event.clientX,
       y: event.clientY,
@@ -387,6 +369,13 @@ export function GridCanvas({
   };
 
   const handlePointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    if (pointersRef.current.has(event.pointerId)) pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointersRef.current.size === 2 && pinchRef.current) {
+      const [a, b] = [...pointersRef.current.values()];
+      const distance = Math.hypot(a.x - b.x, a.y - b.y);
+      setView((current) => ({ ...current, scale: Math.min(12, Math.max(1, pinchRef.current!.scale * distance / Math.max(1, pinchRef.current!.distance))) }));
+      return;
+    }
     const index = cellAt(event.clientX, event.clientY);
     if (onHover) {
       if (hoverFrame.current === null) {
@@ -407,6 +396,8 @@ export function GridCanvas({
   };
 
   const handlePointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    pointersRef.current.delete(event.pointerId);
+    if (pointersRef.current.size < 2) pinchRef.current = null;
     const drag = dragRef.current;
     dragRef.current = null;
     if (!drag) return;
@@ -466,11 +457,26 @@ export function GridCanvas({
     }
   };
 
+  const zoomBy = (factor: number) => {
+    setView((current) => ({ ...current, scale: Math.min(12, Math.max(1, current.scale * factor)) }));
+  };
+
+  const toggleFullscreen = async () => {
+    const element = containerRef.current;
+    if (!element) return;
+    if (document.fullscreenElement === element) await document.exitFullscreen();
+    else if (element.requestFullscreen) await element.requestFullscreen();
+  };
+
+  const mapButton = 'flex h-8 w-8 items-center justify-center rounded-md border border-white/10 bg-[#111812]/90 text-slate-200 shadow-lg backdrop-blur transition hover:border-[#c6b27a]/60 hover:text-[#f3e8c2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tactical';
+
   return (
     <div
       ref={containerRef}
+      data-surface-ms={surface?.generatedMs.toFixed(1)}
+      data-surface-resolution={surface?.resolution}
       className={cn(
-        'relative aspect-square w-full select-none overflow-hidden rounded-lg border border-ink-700/70 bg-ink-950',
+        'relative h-[min(62vh,560px)] min-h-[360px] w-full select-none overflow-hidden rounded-lg border border-[#59604d]/70 bg-[#0d120f] shadow-[inset_0_0_60px_rgba(0,0,0,0.35)] sm:h-[min(68vh,760px)]',
         className,
       )}
     >
@@ -483,20 +489,73 @@ export function GridCanvas({
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
         onPointerLeave={() => onHover?.(null)}
         onWheel={handleWheel}
         onDoubleClick={() => setView(DEFAULT_VIEW)}
         onKeyDown={handleKeyDown}
       />
-      {interactive && view.scale > 1.01 && (
+      <div className="absolute left-2 top-2 z-20 flex flex-col gap-1.5" aria-label="Map controls">
+        <button type="button" className={mapButton} onClick={() => zoomBy(1.25)} aria-label="Zoom in" title="Zoom in">
+          <ZoomIn className="h-4 w-4" />
+        </button>
+        <button type="button" className={mapButton} onClick={() => zoomBy(0.8)} aria-label="Zoom out" title="Zoom out">
+          <ZoomOut className="h-4 w-4" />
+        </button>
+        <button type="button" className={mapButton} onClick={() => setView(DEFAULT_VIEW)} aria-label="Reset map view" title="Reset view">
+          <RotateCcw className="h-4 w-4" />
+        </button>
         <button
           type="button"
-          onClick={() => setView(DEFAULT_VIEW)}
-          className="absolute right-2 top-2 z-10 rounded-md border border-ink-600 bg-ink-900/90 px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-slate-300 hover:border-tactical/60 hover:text-tactical-soft"
+          className={cn(mapButton, showDisplay && 'border-[#c6b27a]/70 text-[#f3e8c2]')}
+          onClick={() => setShowDisplay((value) => !value)}
+          aria-label="Map display settings"
+          aria-expanded={showDisplay}
+          title="Map display settings"
         >
-          Reset view · {view.scale.toFixed(1)}×
+          <Layers3 className="h-4 w-4" />
         </button>
+        <button type="button" className={mapButton} onClick={toggleFullscreen} aria-label={fullscreen ? 'Exit fullscreen' : 'Enter fullscreen'} title="Fullscreen">
+          {fullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+        </button>
+      </div>
+      {showDisplay && (
+        <div className="absolute left-12 top-2 z-20 w-48 rounded-lg border border-[#66705a]/70 bg-[#101710]/95 p-3 text-xs text-slate-200 shadow-2xl backdrop-blur-md">
+          <div className="mb-3 flex items-center gap-2 font-semibold uppercase tracking-[0.16em] text-[#d8c994]">
+            <Mountain className="h-3.5 w-3.5" /> Display
+          </div>
+          <label className="mb-2 flex items-center justify-between gap-3">
+            <span>Elevation contours</span>
+            <input type="checkbox" checked={showContours} onChange={(event) => setShowContours(event.target.checked)} className="accent-[#c6b27a]" />
+          </label>
+          <label className="mb-3 flex items-center justify-between gap-3">
+            <span>100 m grid</span>
+            <input type="checkbox" checked={showGrid || scientificGrid} disabled={scientificGrid} onChange={(event) => setShowGrid(event.target.checked)} className="accent-[#c6b27a]" />
+          </label>
+          <label className="block text-[11px] text-slate-400">
+            Overlay opacity · {overlayOpacity}%
+            <input
+              type="range"
+              min="35"
+              max="100"
+              value={overlayOpacity}
+              onChange={(event) => setOverlayOpacity(Number(event.target.value))}
+              className="mt-1 w-full accent-[#e85d2a]"
+            />
+          </label>
+        </div>
       )}
+      <div className="pointer-events-none absolute right-3 top-3 z-10 flex flex-col items-center text-[#eee6c8] drop-shadow-md" aria-hidden="true">
+        <Crosshair className="h-5 w-5" />
+        <span className="mt-0.5 text-[9px] font-bold tracking-[0.18em]">N</span>
+      </div>
+      <div className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-md border border-white/10 bg-[#0c120d]/80 px-2 py-1.5 text-[9px] uppercase tracking-[0.12em] text-slate-300 backdrop-blur">
+        <div className="mb-1 h-px border-x border-[#eee6c8] bg-[#eee6c8]" style={{ width: Math.max(28, Math.min(110, geometry.cellPixels * 10)) }} />
+        1 km · source cells {CELL_METRES} m
+      </div>
+      <div className="pointer-events-none absolute bottom-3 right-3 z-10 rounded bg-[#0c120d]/75 px-2 py-1 text-[9px] uppercase tracking-[0.12em] text-slate-400 backdrop-blur">
+        {scientificGrid ? 'Scientific grid' : 'GIS terrain'} · {view.scale.toFixed(1)}× · {surfaceResolution}px
+      </div>
     </div>
   );
 }
