@@ -10,9 +10,10 @@ known weakness so judges and users can judge the evidence fairly.
 - **No operational deployment claim.** The UI is a local demonstration and research console, not
   an emergency-management system. It has no authentication, audit logging, or multi-user access
   control and binds to loopback by default.
-- **No Adaption AI claim.** No Adaption dataset, run, model, metric, credit amount, or experiment
-  identifier exists. Integration is blocked pending owner authentication and a verified run. The
-  core pipeline works fully without Adaption.
+- **Limited Adaption AI claim.** Invent dataset generation is genuinely authenticated and
+  evaluated, but Adaptive Data, AutoScientist, and MCP OAuth were not exercised. The assisted
+  candidate failed the all-target promotion gate and is not deployed. The core pipeline remains
+  fully independent of Adaption.
 - **No official portal submission claim.** The official portal schema has not been released.
   Exports use a documented provisional schema and a configurable adapter; nothing was uploaded
   or submitted to any portal.
@@ -92,17 +93,18 @@ From CAL01 forward holdout at checkpoint 66 (`evaluation/model_evaluation.json`)
 - Browser end-to-end tests need a local Chromium download (`playwright install chromium`) and
   running dev servers; otherwise they skip.
 
-## Adaption AI blockers
+## Adaption AI limitations
 
-- `ADAPTION_API_KEY` is not configured; the official `adaption` SDK is not installed; no
-  authenticated operation has run.
+- Authentication, Invent estimation/execution, artifact download, and local validation are
+  verified. The credential remains local and is never returned to the browser.
 - The official documentation describes language-model instruction/preference training and
   dataset workflows; it does not establish a native tabular wildfire-classifier workflow.
   FIRELINE therefore will not describe AutoScientist as training its local predictor.
-- Synthetic data from Adaption, if later produced, must stay quarantined under
-  `datasets/synthetic/adaption/` and must never include blind outcomes or future packets.
-- Owner authentication is required before any Adaption evidence can exist. Until then the UI,
-  API, CLI, and verification report `blocked`.
+- Synthetic data is quarantined under `datasets/synthetic/adaption/`; 25 accepted rows are too
+  small to establish general improvement, and five invalid rows demonstrate the need for local
+  validation.
+- Available account balance is provider-reported and time-sensitive. FIRELINE records the last
+  sanitized check rather than claiming a permanently current value.
 
 ## Data and schema limits
 

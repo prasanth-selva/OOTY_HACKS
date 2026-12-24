@@ -2,15 +2,18 @@
 
 ## Status
 
-**Blocked pending owner authentication.** Adaption is not configured in this
-workspace: the MCP server is absent from `codex mcp list`, no
-`ADAPTION_API_KEY` is present, and the Python `adaption` package is not
-installed. No Adaption dataset, run, model, experiment identifier, metric, or
-credit usage is claimed by FIRELINE at this time.
+**Authenticated with one locally validated experiment.** On 23 December 2026 the ignored local
+credential authenticated successfully through the official Python SDK `adaption==0.21.0`.
+Dataset listing, free Invent estimation, Invent execution, artifact download, local validation,
+and evidence verification are proven. The account reported 1,000 credits before the pilots and
+996 afterward.
 
-This status must remain `blocked` until an authenticated operation completes
-and its evidence is recorded. A configured client alone is not evidence of
-meaningful utilization.
+Two bounded Invent pilots were retained rather than hidden. Dataset
+`892c8d67-9d4b-465b-89fb-d27a5826bb2f` generated 10 rows for 1 credit; only 4 passed strict local
+validation, so it remains failed validation evidence. Dataset
+`0008ecbc-4c46-446e-8388-dbdb68b510fb` generated 30 rows for 3 credits; 25 passed and 5 were
+rejected. The assisted model failed the all-target promotion gate, so the Phase 2 Extra Trees
+model remains deployed and the blind export was not regenerated.
 
 ## Current FIRELINE Tooling and Observed State
 
@@ -24,13 +27,17 @@ meaningful utilization.
   `future_packets_excluded`.
 - Frontend: Adaption AI Lab page displays blocked/completed status, the completion gate, recorded
   runs (none currently), and the supported workflow.
-- Observed in this workspace on 21 December 2026: `api_key_configured: false`,
-  `sdk_installed: false`, 0 recorded manifests, 0 completed runs, status `blocked`; core offline
-  pipeline unaffected.
+- Observed on 23 December 2026: `authentication: authenticated`, SDK `0.21.0`, two recorded
+  manifests, one completed/validated experiment, status `completed`; core offline pipeline
+  unaffected.
+- Read-only diagnostic: `.venv/bin/python scripts/check_adaption_connection.py`. It writes only
+  sanitized connection evidence and never writes the credential.
 
 ## Verified Official Capabilities
 
-The following capabilities are documented by Adaption as of 21 December 2026:
+The following capabilities are documented by Adaption as of 23 December 2026. Account status is
+explicit: dataset listing, Invent estimation, and Invent execution are verified; Adaptive Data,
+AutoScientist, and MCP OAuth remain documented but unexercised for this account.
 
 - Adaptive Data and AutoScientist are available through the Adaption API and
   Python SDK.

@@ -355,22 +355,17 @@ def verify_project(project_root: Path, write_report: bool = True) -> dict[str, A
     )
 
     # 9. Adaption AI: honest blocker state (not a core failure).
-    adaption_dir = root / "experiments" / "adaption"
-    adaption_runs = []
-    if adaption_dir.is_dir():
-        for manifest in sorted(adaption_dir.glob("*/manifest.json")):
-            try:
-                adaption_runs.append(json.loads(manifest.read_text()))
-            except json.JSONDecodeError:
-                continue
-    completed_runs = [run for run in adaption_runs if run.get("status") == "completed"]
-    adaption_ok = bool(completed_runs)
+    from fireline.adaption_evidence import status_payload
+
+    adaption = status_payload(root)
+    completed_runs = int(adaption["completed_experiments"])
+    adaption_ok = adaption["status"] == "completed"
     checks.append(
         _check(
             "adaption_ai",
             "Adaption AI evidence",
             adaption_ok,
-            f"{len(completed_runs)} completed Adaption experiment(s) recorded."
+            f"{completed_runs} completed Adaption experiment(s) recorded with valid artifacts."
             if adaption_ok
             else (
                 "Blocked: no authenticated Adaption AI experiment exists. "

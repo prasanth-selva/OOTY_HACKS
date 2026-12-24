@@ -1,5 +1,23 @@
 # Evaluation Results
 
+## Adaption AI synthetic-data experiment — 23 December 2026
+
+The authenticated Invent run `0008ecbc-4c46-446e-8388-dbdb68b510fb` generated 30 isolated
+synthetic wildfire/BLACKOUT cases for 3 credits. Strict local validation accepted 25 (83.3%) and
+rejected 5. No official or blind data was uploaded. The candidate was compared under the same
+rolling-origin development protocol:
+
+| Target | Baseline Brier → assisted | Baseline PR-AUC → assisted | Baseline ROC-AUC → assisted | Gate |
+|---|---:|---:|---:|---|
+| `affected_now` | 0.053275 → 0.053148 | 0.944983 → 0.942187 | 0.973715 → 0.969193 | Pass |
+| `burning_now` | 0.065213 → 0.064962 | 0.198065 → 0.199660 | 0.818502 → 0.810421 | Fail: ROC-AUC |
+| `new_affected_3` | 0.043014 → 0.043040 | 0.097401 → 0.101444 | 0.766996 → 0.756157 | Pass |
+| `new_affected_6` | 0.073921 → 0.074316 | 0.200530 → 0.190567 | 0.796085 → 0.785232 | Fail: PR-AUC |
+
+The rule requires every target's primary development metric to be non-degrading and Brier to
+remain within 1%. The candidate failed, so Phase 2 remains deployed. Evidence and hashes are in
+`experiments/adaption/0008ecbc-4c46-446e-8388-dbdb68b510fb/`.
+
 ## Phase 2 scientific optimization update
 
 The exact pre-optimization state is frozen at commit `cd2bc75` / tag

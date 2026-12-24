@@ -1,0 +1,22 @@
+[
+  {
+    "line": 1,
+    "reason": "already affected case is labelled newly affected"
+  },
+  {
+    "line": 5,
+    "reason": "already affected case is labelled newly affected"
+  },
+  {
+    "line": 7,
+    "reason": "Extra data: line 1 column 902 (char 901)"
+  },
+  {
+    "line": 26,
+    "reason": "Extra data: line 2 column 1 (char 889)"
+  },
+  {
+    "line": 30,
+    "reason": "Extra data: line 2 column 1 (char 969)"
+  }
+]

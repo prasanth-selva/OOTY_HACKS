@@ -1,0 +1,26 @@
+[
+  {
+    "line": 3,
+    "reason": "distance_to_active_evidence is outside [0,100]"
+  },
+  {
+    "line": 4,
+    "reason": "distance_to_active_evidence is outside [0,100]"
+  },
+  {
+    "line": 6,
+    "reason": "distance_to_active_evidence is outside [0,100]"
+  },
+  {
+    "line": 8,
+    "reason": "distance_to_active_evidence is outside [0,100]"
+  },
+  {
+    "line": 9,
+    "reason": "thermal_current is outside [0,1]"
+  },
+  {
+    "line": 10,
+    "reason": "thermal_current is outside [0,1]"
+  }
+]

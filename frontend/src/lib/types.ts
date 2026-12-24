@@ -454,8 +454,15 @@ export interface EvaluationCenterPayload {
 
 export interface AdaptionStatus {
   status: string;
+  authentication: string;
   api_key_configured: boolean;
   sdk_installed: boolean;
+  sdk_version: string | null;
+  connection_checked_at_utc: string | null;
+  available_credits: number | null;
+  generated_experiments: number;
+  capabilities: Record<string, string>;
+  sanitized_error: { type?: string; http_status?: number | null; message?: string } | null;
   recorded_experiments: number;
   completed_experiments: number;
   runs: Record<string, unknown>[];

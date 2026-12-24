@@ -1,0 +1,42 @@
+{
+  "artifact_sha256": "c5acc3e9ff77410c21c7a295a1fcd229e266141ba3ee83d70545b80e235db61c",
+  "artifacts": {
+    "raw_jsonl": "datasets/synthetic/adaption/892c8d67-9d4b-465b-89fb-d27a5826bb2f/invented_cases.jsonl",
+    "raw_jsonl_sha256": "c5acc3e9ff77410c21c7a295a1fcd229e266141ba3ee83d70545b80e235db61c"
+  },
+  "authorized_scenarios": [],
+  "blind_outcomes_excluded": true,
+  "configuration": {
+    "idempotency_key_sha256": "1be9027c622afa76e794561b8ff001c9a0ef17ef0dbe64af027df1a153c35062",
+    "max_credits": 125.0,
+    "training_type": "instruction_dataset"
+  },
+  "created_at_utc": "2026-12-23T10:22:54.333785+00:00",
+  "credits": {
+    "available_after": 999.0,
+    "available_before": 1000.0,
+    "estimated": 1.0,
+    "observed_balance_delta": 1.0
+  },
+  "dataset_id": "892c8d67-9d4b-465b-89fb-d27a5826bb2f",
+  "decision": "pending_local_validation",
+  "future_packets_excluded": true,
+  "manifest_version": 1,
+  "metrics": {},
+  "official_data_uploaded": false,
+  "operation": "invent_dataset",
+  "provider_status": "succeeded",
+  "request_sha256": "0be48509d5ca8300de7e56baf2e562fed1adb90f8c104bdbfe28f6fcee62f201",
+  "rows_in": 0,
+  "rows_out": 10,
+  "rows_requested": 10,
+  "run_id": "892c8d67-9d4b-465b-89fb-d27a5826bb2f",
+  "sdk_version": "0.21.0",
+  "status": "generated_pending_validation",
+  "validation_attempt": {
+    "accepted_rows": 4,
+    "raw_rows": 10,
+    "rejected_rows": 6,
+    "status": "insufficient_valid_rows"
+  }
+}

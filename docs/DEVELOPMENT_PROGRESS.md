@@ -1,5 +1,18 @@
 # Development Progress
 
+## Phase 3 Adaption AI — authenticated and evaluated 23 December 2026
+
+- Recovered legitimate SDK authentication with a replacement credential stored only in ignored
+  `.env`; read-only dataset listing and free cost estimation succeed.
+- Executed two bounded Invent pilots for 4 total credits with genuine provider IDs and SHA-256
+  artifact evidence; no official competition or blind dataset was uploaded.
+- Accepted 25/30 rows from the final pilot after schema, physical, logical, duplication, and
+  leakage checks; retained all rejection reasons.
+- Compared all four targets under the Phase 2 rolling-origin protocol. The assisted candidate did
+  not pass every non-regression gate, so Phase 2 Extra Trees remains deployed.
+- Upgraded the Adaption Lab to separate authentication, capability, credit, generation, local
+  validation, and model-selection states. Core execution remains offline.
+
 ## Phase 2 scientific optimization — completed 22 December 2026
 
 - Froze the original full-platform baseline at local commit `cd2bc75` and annotated tag

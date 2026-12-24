@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import os
 import re
 import threading
 import time
@@ -482,31 +481,9 @@ class Repository:
         return self._cached("evaluation_center", build)
 
     def adaption_status(self) -> dict[str, Any]:
-        from importlib.util import find_spec
+        from fireline.adaption_evidence import status_payload
 
-        evidence_dir = self.root / "experiments" / "adaption"
-        runs: list[dict[str, Any]] = []
-        if evidence_dir.is_dir():
-            for manifest in sorted(evidence_dir.glob("*/manifest.json")):
-                try:
-                    runs.append(json.loads(manifest.read_text()))
-                except json.JSONDecodeError:
-                    continue
-        completed = [run for run in runs if run.get("status") == "completed"]
-        return {
-            "status": "completed" if completed else "blocked",
-            "api_key_configured": bool(os.environ.get("ADAPTION_API_KEY")),
-            "sdk_installed": find_spec("adaption") is not None,
-            "recorded_experiments": len(runs),
-            "completed_experiments": len(completed),
-            "runs": runs,
-            "reason": None
-            if completed
-            else "Owner authentication (ADAPTION_API_KEY) and a verified Adaption AI "
-            "experiment are required. No Adaption dataset, run, model, or metric is claimed.",
-            "document": "docs/ADAPTION_AI_INTEGRATION.md",
-            "offline_core_unaffected": True,
-        }
+        return status_payload(self.root)
 
     def submission_schema(self) -> dict[str, Any]:
         return describe_schema(load_submission_schema(self.root))

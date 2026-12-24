@@ -61,7 +61,7 @@ generated in this workspace. Status meanings:
 | Simulation | Determinism and physical/state invariant tests pass | Pass — 10 simulation tests |
 | Resources | No movement, capacity, cooldown, or assignment violations | Pass — 0 violations across all benchmark runs; 7 agent tests |
 | Strategy | Measured common-seed comparison with variability | Pass — 5 seeds × 3 strategies × 2 weather modes; JSON/CSV exported |
-| Adaption AI | Authenticated run/export identifiers and local comparison evidence | **Blocked** — no API key, SDK, or authenticated experiment; non-blocking check `blocked` |
+| Adaption AI | Authenticated run/export identifiers and local comparison evidence | Pass with neutral result — authenticated Invent run `0008ecbc-4c46-446e-8388-dbdb68b510fb`, 25/30 accepted, 4 credits total, candidate rejected; Phase 2 retained |
 | Full stack | Typed API tests, strict frontend build, browser tests | Pass — 10 API tests, typecheck/lint/build clean, 14 Playwright tests |
 | Security/offline | Source/dependency audits and offline smoke tests recorded | Pass — ruff clean, bandit no findings, pip-audit no known vulnerabilities, offline check hash match |
 | Official submission schema | Official portal column/layout specification | **Not released** — provisional schema + adapter documented in `SUBMISSION_GUIDE.md` |

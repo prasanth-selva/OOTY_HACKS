@@ -1,0 +1,17 @@
+{
+  "authentication": "authenticated",
+  "available_credits": 996.0,
+  "capabilities": {
+    "adaptive_data": "documented_unverified",
+    "autoscientist": "documented_unverified",
+    "dataset_list": "verified",
+    "invent_estimate": "verified",
+    "invent_execute": "unverified",
+    "mcp_oauth": "documented_unverified"
+  },
+  "checked_at_utc": "2026-12-23T10:40:39.756737+00:00",
+  "credential_loaded": true,
+  "estimated_pilot_credits": 1.0,
+  "sanitized_error": null,
+  "sdk_version": "0.21.0"
+}

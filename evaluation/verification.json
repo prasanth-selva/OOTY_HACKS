@@ -1,7 +1,5 @@
 {
-  "blockers": [
-    "Adaption AI integration requires owner authentication and a verified experiment."
-  ],
+  "blockers": [],
   "checks": [
     {
       "detail": "All processed tables match recorded SHA-256 fingerprints.",
@@ -139,17 +137,17 @@
       "status": "pass"
     },
     {
-      "detail": "Blocked: no authenticated Adaption AI experiment exists. See docs/ADAPTION_AI_INTEGRATION.md.",
+      "detail": "1 completed Adaption experiment(s) recorded with valid artifacts.",
       "evidence": null,
       "id": "adaption_ai",
       "name": "Adaption AI evidence",
-      "passed": false,
+      "passed": true,
       "required": false,
-      "status": "blocked"
+      "status": "pass"
     }
   ],
   "failed_required_checks": [],
-  "generated_at_utc": "2026-12-22T08:20:06Z",
+  "generated_at_utc": "2026-12-24T14:51:18Z",
   "status": "ok",
   "submission_schema_status": "provisional"
 }

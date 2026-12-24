@@ -148,29 +148,14 @@ def _run_benchmark(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def _adaption_status(project_root: Path) -> dict[str, Any]:
-    import os
+    from fireline.adaption_evidence import status_payload
 
-    evidence_dir = project_root.resolve() / "experiments" / "adaption"
-    runs = []
-    if evidence_dir.is_dir():
-        for manifest in sorted(evidence_dir.glob("*/manifest.json")):
-            try:
-                runs.append(json.loads(manifest.read_text()))
-            except json.JSONDecodeError:
-                continue
-    completed = [run for run in runs if run.get("status") == "completed"]
-    return {
-        "status": "completed" if completed else "blocked",
-        "completed_experiments": len(completed),
-        "recorded_manifests": len(runs),
-        "api_key_configured": bool(os.environ.get("ADAPTION_API_KEY")),
-        "sdk_installed": _module_available("adaption"),
-        "reason": None
-        if completed
-        else "Adaption AI requires owner authentication (ADAPTION_API_KEY) and a completed "
-        "verified experiment before integration can be marked complete.",
-        "evidence_directory": str(evidence_dir),
-    }
+    payload = status_payload(project_root)
+    payload["recorded_manifests"] = payload["recorded_experiments"]
+    payload["evidence_directory"] = str(
+        project_root.resolve() / "experiments" / "adaption"
+    )
+    return payload
 
 
 def _module_available(name: str) -> bool:

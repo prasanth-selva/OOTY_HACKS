@@ -1,5 +1,5 @@
-import { CheckCircle2, CircleDashed, Cpu, FileText, ShieldAlert, ShieldCheck } from 'lucide-react';
-import { Badge, Card, EmptyState, ErrorState, InfoNote, LoadingState, PageHeader } from '../components/ui';
+import { CheckCircle2, CircleDashed, Coins, Cpu, Database, FileText, RefreshCw, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { Badge, Button, Card, EmptyState, ErrorState, InfoNote, LoadingState, PageHeader } from '../components/ui';
 import { useApi } from '../hooks/useApi';
 import { api } from '../lib/api';
 
@@ -40,17 +40,15 @@ export function AdaptionLab() {
   }
   if (!data) return null;
   const completed = data.status === 'completed' && data.completed_experiments > 0;
+  const authenticated = data.authentication === 'authenticated';
 
   return (
     <div className="space-y-4">
       <PageHeader
         title="Adaption AI Lab"
         description="Verifiable evidence for mandatory Adaption AI utilisation. This page shows only recorded experiments and the exact integration state. It never fabricates runs, metrics, or credits."
-        tag={
-          <Badge tone={completed ? 'forest' : 'amber'}>
-            {completed ? `${data.completed_experiments} completed experiment(s)` : 'Blocked · pending authentication'}
-          </Badge>
-        }
+        tag={<Badge tone={authenticated ? 'forest' : 'amber'}>{completed ? `${data.completed_experiments} validated experiment(s)` : authenticated ? 'Authenticated · validation pending' : 'Authentication required'}</Badge>}
+        actions={<Button size="sm" variant="ghost" onClick={status.reload}><RefreshCw className="h-3.5 w-3.5" /> Refresh evidence</Button>}
       />
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -58,31 +56,30 @@ export function AdaptionLab() {
           <div className="space-y-4 p-4">
             <div
               className={`flex items-start gap-3 rounded-lg border p-4 ${
-                completed
+                authenticated
                   ? 'border-forest/35 bg-forest/5'
                   : 'border-amberrisk/35 bg-amberrisk/5'
               }`}
             >
-              {completed ? (
+              {authenticated ? (
                 <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-forest-soft" />
               ) : (
                 <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-amberrisk" />
               )}
               <div>
                 <div className="text-sm font-semibold text-slate-100">
-                  {completed ? 'Adaption AI experiments recorded' : 'Adaption AI integration is blocked'}
+                  {completed ? 'Adaption experiment validated locally' : authenticated ? 'Adaption account authenticated' : 'Adaption authentication is blocked'}
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                  {data.reason ??
-                    'Completed experiments are recorded below. The local scientific pipeline remains fully executable offline without Adaption.'}
+                  {data.reason ?? 'Completed experiments are fingerprinted below. The local scientific pipeline remains fully executable offline without Adaption.'}
                 </p>
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
               <div className="rounded-lg bg-ink-800/60 p-3">
                 <div className="kpi-label">Status</div>
-                <div className="mono mt-1 text-sm text-slate-100">{data.status}</div>
+                <div className="mono mt-1 text-sm text-slate-100">{data.authentication}</div>
               </div>
               <div className="rounded-lg bg-ink-800/60 p-3">
                 <div className="kpi-label">API key in env</div>
@@ -93,7 +90,7 @@ export function AdaptionLab() {
               <div className="rounded-lg bg-ink-800/60 p-3">
                 <div className="kpi-label">Official SDK</div>
                 <div className={`mono mt-1 text-sm ${data.sdk_installed ? 'text-forest-soft' : 'text-slate-300'}`}>
-                  {data.sdk_installed ? 'Installed' : 'Not installed'}
+                  {data.sdk_installed ? `v${data.sdk_version ?? 'installed'}` : 'Not installed'}
                 </div>
               </div>
               <div className="rounded-lg bg-ink-800/60 p-3">
@@ -101,6 +98,10 @@ export function AdaptionLab() {
                 <div className="mono mt-1 text-sm text-slate-100">
                   {data.recorded_experiments} / {data.completed_experiments}
                 </div>
+              </div>
+              <div className="rounded-lg bg-ink-800/60 p-3">
+                <div className="kpi-label">Available credits</div>
+                <div className="mono mt-1 text-sm text-forest-soft">{data.available_credits ?? 'Unreported'}</div>
               </div>
             </div>
 
@@ -120,7 +121,7 @@ export function AdaptionLab() {
         <Card title="Completion gate" icon={<CheckCircle2 className="h-4 w-4" />}>
           <div className="space-y-2.5 p-4 text-xs">
             {[
-              { label: 'Owner authentication succeeds', done: data.api_key_configured },
+              { label: 'Owner authentication succeeds', done: authenticated },
               { label: 'Official SDK or authenticated connector available', done: data.sdk_installed || data.api_key_configured },
               { label: 'A legitimate operation completes with real identifiers', done: data.completed_experiments > 0 },
               { label: 'Exported artifacts fingerprinted and validated locally', done: data.completed_experiments > 0 },
@@ -140,6 +141,16 @@ export function AdaptionLab() {
           </div>
         </Card>
       </div>
+
+      <Card title="Verified capability matrix" subtitle="Account access is reported separately from capabilities documented but not exercised" icon={<Database className="h-4 w-4" />}>
+        <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Object.entries(data.capabilities).map(([name, state]) => {
+            const verified = state === 'verified';
+            return <div key={name} className="rounded-lg border border-ink-700 bg-ink-800/40 p-3"><div className="flex items-center justify-between gap-2"><span className="text-xs font-medium text-slate-200">{name.replace(/_/g, ' ')}</span><Badge tone={verified ? 'forest' : 'neutral'}>{state.replace(/_/g, ' ')}</Badge></div></div>;
+          })}
+        </div>
+        <div className="flex items-center gap-2 border-t border-ink-700 px-4 py-3 text-[11px] text-slate-500"><Coins className="h-3.5 w-3.5" /> Credit-consuming execution remains estimate-first and capped at 125 credits. The UI never receives the credential.</div>
+      </Card>
 
       <Card title="Recorded Adaption experiments" subtitle="Read from experiments/adaption/*/manifest.json">
         <div className="p-4">
